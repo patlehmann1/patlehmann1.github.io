@@ -245,6 +245,97 @@
     animation: blink 1s steps(1) infinite;
   }
 
+  /* Paused until the chart scrolls into view, see useInView */
+  .pixel-grow-y,
+  .pixel-grow-x,
+  .pixel-wipe,
+  .pixel-pop {
+    animation: 0.6s steps(8) both paused;
+  }
+
+  [data-in-view="true"] :is(.pixel-grow-y, .pixel-grow-x, .pixel-wipe, .pixel-pop) {
+    animation-play-state: running;
+  }
+
+  .pixel-grow-y {
+    animation-name: pixel-grow-y;
+    transform-origin: bottom;
+  }
+
+  .pixel-grow-x {
+    animation-name: pixel-grow-x;
+    transform-origin: left;
+  }
+
+  .pixel-wipe {
+    animation-name: pixel-wipe;
+    animation-duration: 1.2s;
+    animation-timing-function: steps(24);
+  }
+
+  .pixel-pop {
+    animation-name: pixel-pop;
+    animation-duration: 0.2s;
+    animation-timing-function: steps(1);
+  }
+
+  @keyframes pixel-grow-y {
+    from { transform: scaleY(0); }
+  }
+
+  @keyframes pixel-grow-x {
+    from { transform: scaleX(0); }
+  }
+
+  @keyframes pixel-wipe {
+    from { clip-path: inset(-10% 100% -10% 0); }
+    to { clip-path: inset(-10% 0 -10% 0); }
+  }
+
+  @keyframes pixel-pop {
+    from { opacity: 0; }
+  }
+
+  .disc-frame {
+    opacity: 0;
+    animation: disc-frame 60ms steps(1);
+  }
+
+  .disc-frame:last-of-type {
+    animation: pixel-pop 60ms steps(1) both;
+    opacity: 1;
+  }
+
+  .disc-trail {
+    animation: pixel-pop 60ms steps(1) both;
+  }
+
+  .basket-chains {
+    animation: chain-rattle 160ms steps(2) 4;
+  }
+
+  @keyframes disc-frame {
+    from, to { opacity: 1; }
+  }
+
+  @keyframes chain-rattle {
+    0% { transform: translateX(-1px); }
+    50% { transform: translateX(1px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pixel-grow-y,
+    .pixel-grow-x,
+    .pixel-wipe,
+    .pixel-pop,
+    .disc-frame,
+    .disc-frame:last-of-type,
+    .disc-trail,
+    .basket-chains {
+      animation: none;
+    }
+  }
+
   .animate-blink {
     animation: blink 1s steps(1) infinite;
   }

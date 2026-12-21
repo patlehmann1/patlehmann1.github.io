@@ -1,0 +1,42 @@
+name: Sync PDGA stats
+
+on:
+  schedule:
+    - cron: "17 22 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: sync-pdga-stats
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "lts/*"
+          package-manager-cache: false
+
+      - name: Fetch stats
+        run: node scripts/fetch-pdga-stats.js
+        env:
+          PDGA_USERNAME: ${{ secrets.PDGA_USERNAME }}
+          PDGA_PASSWORD: ${{ secrets.PDGA_PASSWORD }}
+
+      # Pushes made with GITHUB_TOKEN do not trigger other workflows, so the deploy is started explicitly
+      - name: Commit and deploy changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- src/content/discgolf/stats.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update PDGA stats" -- src/content/discgolf/stats.json
+          git push
+          gh workflow run deploy.yml --ref master

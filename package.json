@@ -12,6 +12,7 @@
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "test:ci": "jest --ci --coverage --watchAll=false",
+    "fetch-pdga": "node --env-file=.env.local scripts/fetch-pdga-stats.js",
     "generate-rss": "node scripts/generate-rss.js",
     "generate-sitemap": "node scripts/generate-sitemap.js",
     "generate-og": "node scripts/generate-og-image.js",

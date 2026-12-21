@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { TuiBox } from "@/components/ui/tui-box";
 
@@ -46,7 +47,7 @@ export function About() {
 
             <TuiBox title="Beyond Code" className="bg-muted/30">
               <ul className="space-y-2 text-caption text-muted-foreground">
-                <li>* Disc golf strategy & precision</li>
+                <li>* <Link href="/discgolf" className="text-primary underline underline-offset-4 hover:text-foreground transition-colors">Disc golf strategy & precision</Link></li>
                 <li>* Christian study & apologetics</li>
                 <li>* Family time with Hillary, Adeline, and Eloise</li>
               </ul>
