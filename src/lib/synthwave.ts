@@ -1,13 +1,13 @@
 const BPM = 96;
 const STEPS_PER_BAR = 16;
-const LOOKAHEAD_SECONDS = 0.12;
-const SCHEDULER_INTERVAL_MS = 25;
+export const LOOKAHEAD_SECONDS = 0.12;
+export const SCHEDULER_INTERVAL_MS = 25;
 const MASTER_VOLUME = 0.45;
 const DELAY_SECONDS = 0.375;
 
 type Note = [step: number, pitch: string, lengthInSteps: number];
 
-interface Chord {
+export interface Chord {
   bass: string;
   voicing: string[];
 }
@@ -38,7 +38,7 @@ const A_MAJOR = { bass: "A1", voicing: ["E3", "A3", "C#4", "E4"] };
 const E_MAJOR = { bass: "E1", voicing: ["E3", "G#3", "B3", "E4"] };
 const C_SHARP_MINOR = { bass: "C#1", voicing: ["E3", "G#3", "C#4", "E4"] };
 
-const VERSE = [F_SHARP_MINOR, D_MAJOR, A_MAJOR, E_MAJOR];
+export const VERSE = [F_SHARP_MINOR, D_MAJOR, A_MAJOR, E_MAJOR];
 const CHORUS = [D_MAJOR, E_MAJOR, C_SHARP_MINOR, F_SHARP_MINOR];
 
 export const MELODY: Note[][] = [
@@ -64,7 +64,7 @@ export const SONG: Section[] = [
 const BARS = SONG.flatMap((section) => Array.from({ length: section.bars }, (_, bar) => ({ section, bar })));
 
 const ARP_ORDER = [0, 1, 2, 3, 2, 1, 2, 3];
-const HAT_LEVELS = [0.11, 0.045, 0.08, 0.045];
+export const HAT_LEVELS = [0.11, 0.045, 0.08, 0.045];
 const PAD_DETUNE = [-12, 0, 12];
 const LEAD_DETUNE = [-22, -11, 0, 11, 22];
 
@@ -90,6 +90,158 @@ export interface MusicPlayer {
   stop(): void;
 }
 
+/** Builds the synth voices, drums, and effects, all playing into one output. */
+export function createInstruments(audio: AudioContext, getStepSeconds: () => number, output: AudioNode = audio.destination) {
+  const master = audio.createGain();
+  master.gain.value = MASTER_VOLUME;
+  master.connect(output);
+
+  const reverb = audio.createConvolver();
+  reverb.buffer = reverbImpulse(audio, 2.5);
+  reverb.connect(master);
+
+  const delay = audio.createDelay(1);
+  delay.delayTime.value = DELAY_SECONDS;
+  const feedback = audio.createGain();
+  feedback.gain.value = 0.38;
+  delay.connect(feedback);
+  feedback.connect(delay);
+  delay.connect(master);
+
+  function bus(reverbSend: number, delaySend: number) {
+    const input = audio.createGain();
+    input.connect(master);
+    for (const [amount, target] of [[reverbSend, reverb], [delaySend, delay]] as const) {
+      if (amount === 0) continue;
+      const send = audio.createGain();
+      send.gain.value = amount;
+      input.connect(send);
+      send.connect(target);
+    }
+    return input;
+  }
+
+  const padBus = bus(0.5, 0);
+  const arpBus = bus(0.2, 0.4);
+  const leadBus = bus(0.4, 0.35);
+  const snareBus = bus(0.8, 0);
+
+  const vibrato = audio.createOscillator();
+  vibrato.frequency.value = 5.5;
+  const vibratoDepth = audio.createGain();
+  vibratoDepth.gain.value = 10;
+  vibrato.connect(vibratoDepth);
+  vibrato.start();
+
+  const noise = noiseBuffer(audio);
+
+  function envelope(time: number, duration: number, volume: number, attack: number, release: number) {
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(volume, time + attack);
+    gain.gain.setValueAtTime(volume, time + Math.max(attack, duration - release));
+    gain.gain.linearRampToValueAtTime(0, time + duration);
+    return gain;
+  }
+
+  function pluck(time: number, duration: number, volume: number) {
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(volume, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
+    return gain;
+  }
+
+  function lowpass(cutoff: number, resonance: number, output: AudioNode) {
+    const filter = audio.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = cutoff;
+    filter.Q.value = resonance;
+    filter.connect(output);
+    return filter;
+  }
+
+  function voices(type: OscillatorType, frequency: number, detunes: number[], time: number, duration: number, output: AudioNode, vibrates = false) {
+    for (const cents of detunes) {
+      const osc = audio.createOscillator();
+      osc.type = type;
+      osc.frequency.value = frequency;
+      osc.detune.value = cents;
+      if (vibrates) vibratoDepth.connect(osc.detune);
+      osc.connect(output);
+      osc.start(time);
+      osc.stop(time + duration + 0.02);
+    }
+  }
+
+  function pad(chord: Chord, time: number, cutoff: number) {
+    const filter = lowpass(cutoff, 0.7, padBus);
+    const duration = 4 * getStepSeconds() + 0.3;
+    for (const pitch of chord.voicing) {
+      const gain = envelope(time, duration, 0.035, 0.12, 0.3);
+      gain.connect(filter);
+      voices("sawtooth", noteToFrequency(pitch), PAD_DETUNE, time, duration, gain);
+    }
+  }
+
+  function arp(chord: Chord, beat: number, time: number, level: number) {
+    const gain = pluck(time, 0.15, 0.09 * level);
+    gain.connect(lowpass(2600, 0.7, arpBus));
+    voices("square", noteToFrequency(chord.voicing[ARP_ORDER[beat % ARP_ORDER.length]]), [0], time, 0.15, gain);
+  }
+
+  function bass(chord: Chord, beat: number, time: number, cutoff: number) {
+    const octave = beat % 4 === 2 ? 2 : 1;
+    const gain = pluck(time, 0.25, 0.35);
+    gain.connect(lowpass(cutoff, 5, master));
+    voices("sawtooth", noteToFrequency(chord.bass) * octave, [0], time, 0.25, gain);
+  }
+
+  function lead(pitch: string, lengthInSteps: number, time: number, cutoff: number) {
+    const duration = lengthInSteps * getStepSeconds() * 1.05 + 0.35;
+    const filter = lowpass(cutoff, 3, leadBus);
+    filter.frequency.setValueAtTime(cutoff * 4, time);
+    filter.frequency.exponentialRampToValueAtTime(cutoff, time + 0.3);
+    const gain = envelope(time, duration, 0.05, 0.02, 0.35);
+    gain.connect(filter);
+    voices("sawtooth", noteToFrequency(pitch), LEAD_DETUNE, time, duration, gain, true);
+  }
+
+  function noiseHit(time: number, duration: number, volume: number, filterType: BiquadFilterType, frequency: number, output: AudioNode) {
+    const source = audio.createBufferSource();
+    source.buffer = noise;
+    const filter = audio.createBiquadFilter();
+    filter.type = filterType;
+    filter.frequency.value = frequency;
+    const gain = pluck(time, duration, volume);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(output);
+    source.start(time, Math.random() * 0.5);
+    source.stop(time + duration);
+  }
+
+  function kick(time: number) {
+    const osc = audio.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(150, time);
+    osc.frequency.exponentialRampToValueAtTime(48, time + 0.1);
+    const gain = pluck(time, 0.35, 0.9);
+    osc.connect(gain);
+    gain.connect(master);
+    osc.start(time);
+    osc.stop(time + 0.37);
+  }
+
+  function snare(time: number) {
+    noiseHit(time, 0.2, 0.35, "bandpass", 1800, snareBus);
+    const body = pluck(time, 0.12, 0.25);
+    body.connect(snareBus);
+    voices("triangle", 190, [0], time, 0.12, body);
+  }
+
+  return { arp, bass, delay, kick, lead, master, noiseHit, pad, snare };
+}
+
 /**
  * Original synthwave track synthesized live with the Web Audio API: detuned saw pads
  * and lead, a square-wave arpeggio, octave saw bass, and synthesized drums, arranged
@@ -106,152 +258,7 @@ export function createSynthwavePlayer(createContext: () => AudioContext = () => 
     ctx = audio;
 
     const stepSeconds = 60 / BPM / 4;
-    const master = audio.createGain();
-    master.gain.value = MASTER_VOLUME;
-    master.connect(audio.destination);
-
-    const reverb = audio.createConvolver();
-    reverb.buffer = reverbImpulse(audio, 2.5);
-    reverb.connect(master);
-
-    const delay = audio.createDelay(1);
-    delay.delayTime.value = DELAY_SECONDS;
-    const feedback = audio.createGain();
-    feedback.gain.value = 0.38;
-    delay.connect(feedback);
-    feedback.connect(delay);
-    delay.connect(master);
-
-    function bus(reverbSend: number, delaySend: number) {
-      const input = audio.createGain();
-      input.connect(master);
-      for (const [amount, target] of [[reverbSend, reverb], [delaySend, delay]] as const) {
-        if (amount === 0) continue;
-        const send = audio.createGain();
-        send.gain.value = amount;
-        input.connect(send);
-        send.connect(target);
-      }
-      return input;
-    }
-
-    const padBus = bus(0.5, 0);
-    const arpBus = bus(0.2, 0.4);
-    const leadBus = bus(0.4, 0.35);
-    const snareBus = bus(0.8, 0);
-
-    const vibrato = audio.createOscillator();
-    vibrato.frequency.value = 5.5;
-    const vibratoDepth = audio.createGain();
-    vibratoDepth.gain.value = 10;
-    vibrato.connect(vibratoDepth);
-    vibrato.start();
-
-    const noise = noiseBuffer(audio);
-
-    function envelope(time: number, duration: number, volume: number, attack: number, release: number) {
-      const gain = audio.createGain();
-      gain.gain.setValueAtTime(0, time);
-      gain.gain.linearRampToValueAtTime(volume, time + attack);
-      gain.gain.setValueAtTime(volume, time + Math.max(attack, duration - release));
-      gain.gain.linearRampToValueAtTime(0, time + duration);
-      return gain;
-    }
-
-    function pluck(time: number, duration: number, volume: number) {
-      const gain = audio.createGain();
-      gain.gain.setValueAtTime(volume, time);
-      gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
-      return gain;
-    }
-
-    function lowpass(cutoff: number, resonance: number, output: AudioNode) {
-      const filter = audio.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = cutoff;
-      filter.Q.value = resonance;
-      filter.connect(output);
-      return filter;
-    }
-
-    function voices(type: OscillatorType, frequency: number, detunes: number[], time: number, duration: number, output: AudioNode, vibrates = false) {
-      for (const cents of detunes) {
-        const osc = audio.createOscillator();
-        osc.type = type;
-        osc.frequency.value = frequency;
-        osc.detune.value = cents;
-        if (vibrates) vibratoDepth.connect(osc.detune);
-        osc.connect(output);
-        osc.start(time);
-        osc.stop(time + duration + 0.02);
-      }
-    }
-
-    function pad(chord: Chord, time: number, cutoff: number) {
-      const filter = lowpass(cutoff, 0.7, padBus);
-      const duration = 4 * stepSeconds + 0.3;
-      for (const pitch of chord.voicing) {
-        const gain = envelope(time, duration, 0.035, 0.12, 0.3);
-        gain.connect(filter);
-        voices("sawtooth", noteToFrequency(pitch), PAD_DETUNE, time, duration, gain);
-      }
-    }
-
-    function arp(chord: Chord, beat: number, time: number, level: number) {
-      const gain = pluck(time, 0.15, 0.09 * level);
-      gain.connect(lowpass(2600, 0.7, arpBus));
-      voices("square", noteToFrequency(chord.voicing[ARP_ORDER[beat % ARP_ORDER.length]]), [0], time, 0.15, gain);
-    }
-
-    function bass(chord: Chord, beat: number, time: number, cutoff: number) {
-      const octave = beat % 4 === 2 ? 2 : 1;
-      const gain = pluck(time, 0.25, 0.35);
-      gain.connect(lowpass(cutoff, 5, master));
-      voices("sawtooth", noteToFrequency(chord.bass) * octave, [0], time, 0.25, gain);
-    }
-
-    function lead(pitch: string, lengthInSteps: number, time: number, cutoff: number) {
-      const duration = lengthInSteps * stepSeconds * 1.05 + 0.35;
-      const filter = lowpass(cutoff, 3, leadBus);
-      filter.frequency.setValueAtTime(cutoff * 4, time);
-      filter.frequency.exponentialRampToValueAtTime(cutoff, time + 0.3);
-      const gain = envelope(time, duration, 0.05, 0.02, 0.35);
-      gain.connect(filter);
-      voices("sawtooth", noteToFrequency(pitch), LEAD_DETUNE, time, duration, gain, true);
-    }
-
-    function noiseHit(time: number, duration: number, volume: number, filterType: BiquadFilterType, frequency: number, output: AudioNode) {
-      const source = audio.createBufferSource();
-      source.buffer = noise;
-      const filter = audio.createBiquadFilter();
-      filter.type = filterType;
-      filter.frequency.value = frequency;
-      const gain = pluck(time, duration, volume);
-      source.connect(filter);
-      filter.connect(gain);
-      gain.connect(output);
-      source.start(time, Math.random() * 0.5);
-      source.stop(time + duration);
-    }
-
-    function kick(time: number) {
-      const osc = audio.createOscillator();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(150, time);
-      osc.frequency.exponentialRampToValueAtTime(48, time + 0.1);
-      const gain = pluck(time, 0.35, 0.9);
-      osc.connect(gain);
-      gain.connect(master);
-      osc.start(time);
-      osc.stop(time + 0.37);
-    }
-
-    function snare(time: number) {
-      noiseHit(time, 0.2, 0.35, "bandpass", 1800, snareBus);
-      const body = pluck(time, 0.12, 0.25);
-      body.connect(snareBus);
-      voices("triangle", 190, [0], time, 0.12, body);
-    }
+    const { arp, bass, kick, lead, master, noiseHit, pad, snare } = createInstruments(audio, () => stepSeconds);
 
     function scheduleStep(step: number, time: number) {
       const { section, bar } = BARS[Math.floor(step / STEPS_PER_BAR) % BARS.length];

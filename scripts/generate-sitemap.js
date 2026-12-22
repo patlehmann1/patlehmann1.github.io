@@ -33,6 +33,12 @@ function generateSitemap(posts) {
       lastmod: buildDate
     },
     {
+      url: `${siteUrl}/synth/`,
+      changefreq: 'yearly',
+      priority: '0.5',
+      lastmod: buildDate
+    },
+    {
       url: `${siteUrl}/blog/`,
       changefreq: 'weekly',
       priority: '0.8',
@@ -87,6 +93,7 @@ function generateStaticSitemap() {
     console.log(`✅ Sitemap generated successfully at ${outputPath}`);
     console.log(`📊 Included ${articlesData.length + 3} total URLs:`);
     console.log('   • 1 homepage');
+    console.log('   • 1 synth page');
     console.log('   • 1 blog listing page');
     console.log(`   • ${articlesData.length} blog posts`);
   } catch (error) {

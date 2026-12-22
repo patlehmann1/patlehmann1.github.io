@@ -22,6 +22,7 @@ export interface PostSummary {
 export function buildCommands(posts: PostSummary[]): Command[] {
   const sections: Command[] = [
     { id: "go-home", name: "home", description: "Back to the top", action: { type: "navigate", href: "#" } },
+    { id: "go-synth", name: "synth", description: "Make a synthwave loop", action: { type: "navigate", href: "/synth" } },
     ...UI.navItems.map((item) => ({
       id: `go-${item.name.toLowerCase()}`,
       name: item.name.toLowerCase(),

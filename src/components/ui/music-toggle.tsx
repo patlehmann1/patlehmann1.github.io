@@ -4,18 +4,33 @@ import { useEffect, useRef, useState } from "react";
 import { Music, VolumeX } from "@/components/ui/icons/pixel";
 import { Button } from "@/components/ui/button";
 import { createSynthwavePlayer, MusicPlayer } from "@/lib/synthwave";
+import { releaseAudioFocus, takeAudioFocus } from "@/lib/audio-focus";
 
 export function MusicToggle() {
   const playerRef = useRef<MusicPlayer | null>(null);
   const [playing, setPlaying] = useState(false);
 
-  useEffect(() => () => playerRef.current?.stop(), []);
+  useEffect(() => () => {
+    if (!playerRef.current) return;
+    playerRef.current.stop();
+    releaseAudioFocus();
+  }, []);
+
+  function stop() {
+    playerRef.current?.stop();
+    releaseAudioFocus();
+    setPlaying(false);
+  }
 
   function toggle() {
+    if (playing) {
+      stop();
+      return;
+    }
+    takeAudioFocus(stop);
     playerRef.current ??= createSynthwavePlayer();
-    if (playing) playerRef.current.stop();
-    else playerRef.current.start();
-    setPlaying(!playing);
+    playerRef.current.start();
+    setPlaying(true);
   }
 
   return (
