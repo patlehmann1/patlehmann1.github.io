@@ -30,6 +30,27 @@ describe('Synth', () => {
     expect(cell('Snare, step 4')).toHaveAttribute('aria-pressed', 'false')
   })
 
+  it('toggles once per press for taps that Safari reports as mouse clicks, mouse clicks, and the keyboard', () => {
+    render(<Synth />)
+    const press = (pointerType: string) => {
+      for (const [type, init, reported] of [['pointerdown', { button: 0 }, pointerType], ['click', { detail: 1 }, 'mouse']] as const) {
+        const event = new MouseEvent(type, { bubbles: true, ...init })
+        Object.defineProperty(event, 'pointerType', { value: reported })
+        fireEvent(cell('Snare, step 1'), event)
+      }
+    }
+    const expectOn = (isOn: boolean) => expect(cell('Snare, step 1')).toHaveAttribute('aria-pressed', String(isOn))
+
+    press('touch')
+    expectOn(true)
+    press('mouse')
+    expectOn(false)
+    fireEvent.click(cell('Snare, step 1'), { detail: 0 })
+    expectOn(true)
+    press('touch')
+    expectOn(false)
+  })
+
   it('moves between steps with the arrow keys', () => {
     render(<Synth />)
     act(() => cell('B5, step 1').focus())

@@ -30,6 +30,7 @@ const ARROWS: Record<string, [track: number, step: number]> = {
 export function StepGrid({ pattern, onChange, children }: StepGridProps) {
   const gridRef = useRef<HTMLDivElement>(null);
   const paintValue = useRef<boolean | null>(null);
+  const isMousePress = useRef(false);
   const [focused, setFocused] = useState({ track: 0, step: 0 });
 
   useEffect(() => {
@@ -48,7 +49,8 @@ export function StepGrid({ pattern, onChange, children }: StepGridProps) {
   }
 
   function handlePointerDown(event: PointerEvent, track: number, step: number) {
-    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    isMousePress.current = event.pointerType === "mouse" && event.button === 0;
+    if (!isMousePress.current) return;
     paintValue.current = !pattern[track][step];
     onChange(track, step, paintValue.current);
   }
@@ -86,8 +88,9 @@ export function StepGrid({ pattern, onChange, children }: StepGridProps) {
                   if (paintValue.current !== null) onChange(track, step, paintValue.current);
                 }}
                 onClick={(event) => {
-                  const isMouse = event.detail > 0 && (event.nativeEvent as globalThis.PointerEvent).pointerType === "mouse";
-                  if (!isMouse) onChange(track, step, !isOn);
+                  // Safari can report taps as mouse clicks, so this trusts pointerdown instead. Keyboard clicks have no detail.
+                  const isAlreadyHandled = isMousePress.current && event.detail > 0;
+                  if (!isAlreadyHandled) onChange(track, step, !isOn);
                 }}
                 className={cn(
                   "h-7 focus-visible:outline-dashed focus-visible:outline-2 focus-visible:outline-ring",
