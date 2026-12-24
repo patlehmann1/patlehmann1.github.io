@@ -115,6 +115,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Load the latest PDGA stats
+        run: |
+          git fetch --depth=1 origin pdga-stats \
+            && git checkout FETCH_HEAD -- src/content/discgolf/stats.json \
+            || echo "::warning::Could not load the pdga-stats branch, so this build uses the stats on master"
+
       - name: Detect package manager
         id: detect-package-manager
         run: |

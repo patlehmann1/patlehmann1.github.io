@@ -16,6 +16,8 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     environment: github-pages
+    env:
+      STATS_FILE: src/content/discgolf/stats.json
     steps:
       - uses: actions/checkout@v5
 
@@ -24,20 +26,34 @@ jobs:
           node-version: "lts/*"
           package-manager-cache: false
 
+      # master only accepts changes from admins, so the synced stats live on their own branch
+      - name: Load saved stats
+        run: |
+          if git ls-remote --exit-code --heads origin pdga-stats; then
+            git fetch --depth=1 origin +pdga-stats:refs/remotes/origin/pdga-stats
+            git checkout refs/remotes/origin/pdga-stats -- "$STATS_FILE"
+          fi
+
       - name: Fetch stats
         run: node scripts/fetch-pdga-stats.js
         env:
           PDGA_USERNAME: ${{ secrets.PDGA_USERNAME }}
           PDGA_PASSWORD: ${{ secrets.PDGA_PASSWORD }}
 
-      # Pushes made with GITHUB_TOKEN do not trigger other workflows, so the deploy is started explicitly
-      - name: Commit and deploy changes
+      - name: Save and deploy changes
         env:
           GH_TOKEN: ${{ github.token }}
+          GIT_INDEX_FILE: ${{ runner.temp }}/stats-index
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: |
-          git diff --quiet -- src/content/discgolf/stats.json && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update PDGA stats" -- src/content/discgolf/stats.json
-          git push
+          git add "$STATS_FILE"
+          tree=$(git write-tree)
+          parent=$(git rev-parse --quiet --verify refs/remotes/origin/pdga-stats || true)
+          if [ -n "$parent" ] && [ "$tree" = "$(git rev-parse "$parent^{tree}")" ]; then exit 0; fi
+          commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "Update PDGA stats")
+          git push origin "$commit:refs/heads/pdga-stats"
+          # Pushes made with GITHUB_TOKEN do not trigger other workflows, so the deploy is started explicitly
           gh workflow run deploy.yml --ref master
