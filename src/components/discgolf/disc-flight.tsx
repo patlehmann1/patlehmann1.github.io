@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 import { PixelSprite } from "./pixel-sprite";
 
 const BASKET = [
@@ -79,7 +80,7 @@ export function DiscFlight() {
       title="Throw again"
       className="block w-full max-w-2xl mx-auto focus-visible:outline-dashed focus-visible:outline-2 focus-visible:outline-ring"
     >
-      <svg key={throwCount} viewBox="0 0 240 102" className="w-full" shapeRendering="crispEdges" aria-hidden="true">
+      <svg key={throwCount} viewBox="0 0 240 102" className={cn("w-full", throwCount > 0 && "disc-thrown")} shapeRendering="crispEdges" aria-hidden="true">
         {TREE_POSITIONS.map((x) => (
           <PixelSprite key={x} rows={TREE} colors={{ t: "fill-foreground/15" }} x={x} y={GROUND_Y - TREE.length * 3} pixelSize={3} />
         ))}

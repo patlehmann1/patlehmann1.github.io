@@ -323,15 +323,13 @@
     50% { transform: translateX(1px); }
   }
 
+  /* .disc-thrown is set once someone taps the scene, so the throw they asked for still plays */
   @media (prefers-reduced-motion: reduce) {
     .pixel-grow-y,
     .pixel-grow-x,
     .pixel-wipe,
     .pixel-pop,
-    .disc-frame,
-    .disc-frame:last-of-type,
-    .disc-trail,
-    .basket-chains {
+    svg:not(.disc-thrown) :is(.disc-frame, .disc-trail, .basket-chains) {
       animation: none;
     }
   }
@@ -574,7 +572,7 @@
 
   /* Respect reduced motion preferences */
   @media (prefers-reduced-motion: reduce) {
-    *,
+    *:not(.disc-thrown *),
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
