@@ -7,7 +7,7 @@ const names = (query: string) => filterCommands(commands, query).map((c) => c.na
 describe('buildCommands', () => {
   it('includes sections, posts, themes, and links', () => {
     const all = commands.map((c) => c.name)
-    expect(all).toEqual(expect.arrayContaining(['home', 'synth', 'about', 'blog', 'read hello-world', 'theme synthwave', 'resume', 'github']))
+    expect(all).toEqual(expect.arrayContaining(['home', 'synth', 'about', 'blog', 'discgolf', 'read hello-world', 'theme synthwave', 'resume', 'github']))
   })
 
   it('points post commands at the post page', () => {

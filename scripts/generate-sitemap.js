@@ -43,6 +43,12 @@ function generateSitemap(posts) {
       changefreq: 'weekly',
       priority: '0.8',
       lastmod: buildDate
+    },
+    {
+      url: `${siteUrl}/discgolf/`,
+      changefreq: 'weekly',
+      priority: '0.5',
+      lastmod: buildDate
     }
   ];
 
@@ -95,6 +101,7 @@ function generateStaticSitemap() {
     console.log('   • 1 homepage');
     console.log('   • 1 synth page');
     console.log('   • 1 blog listing page');
+    console.log('   • 1 disc golf page');
     console.log(`   • ${articlesData.length} blog posts`);
   } catch (error) {
     console.error('❌ Error generating sitemap:', error);

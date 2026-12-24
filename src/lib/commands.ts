@@ -29,6 +29,7 @@ export function buildCommands(posts: PostSummary[]): Command[] {
       description: item.href.startsWith("/") ? `Open ${item.name}` : `Jump to ${item.name}`,
       action: { type: "navigate", href: item.href } as const,
     })),
+    { id: "go-discgolf", name: "discgolf", description: "See my disc golf stats", action: { type: "navigate", href: "/discgolf" } },
   ];
 
   const reads: Command[] = posts.map((post) => ({
