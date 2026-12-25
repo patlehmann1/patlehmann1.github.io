@@ -40,9 +40,27 @@ export function Navigation() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  /**
+   * Framer Motion restores the scroll position while it measures the closing menu, which cancels a scroll
+   * already in progress. Links tapped in the open menu wait here until it has closed.
+   */
+  const pendingHref = React.useRef<string | null>(null);
+
   const handleNavClick = React.useCallback((href: string) => {
+    if (!isMenuOpen) {
+      scrollToSection(href);
+      return;
+    }
+
+    pendingHref.current = href;
     setIsMenuOpen(false);
-    scrollToSection(href);
+  }, [isMenuOpen, scrollToSection]);
+
+  const handleMenuClosed = React.useCallback(() => {
+    if (pendingHref.current === null) return;
+
+    scrollToSection(pendingHref.current);
+    pendingHref.current = null;
   }, [scrollToSection]);
 
   const handleLogoClick = React.useCallback(() => {
@@ -67,7 +85,7 @@ export function Navigation() {
         <div className="flex items-center justify-between">
           <NavigationLogo onLogoClick={handleLogoClick} />
 
-          <div className="flex items-center gap-4 md:gap-8">
+          <div className="flex items-center gap-4 lg:gap-8">
             <DesktopNavigation onNavClick={handleNavClick} isActiveItem={isActiveItem} />
             <CommandPaletteTrigger />
             <MusicToggle />
@@ -75,8 +93,11 @@ export function Navigation() {
             <Button
               variant="ghost"
               size="sm"
-              className="md:hidden touch-target touch-feedback"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="lg:hidden touch-target touch-feedback"
+              onClick={() => {
+                pendingHref.current = null;
+                setIsMenuOpen(!isMenuOpen);
+              }}
               aria-label={isMenuOpen ? "Close menu" : "Open menu"}
             >
               {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -84,7 +105,7 @@ export function Navigation() {
           </div>
         </div>
 
-        <AnimatePresence>
+        <AnimatePresence onExitComplete={handleMenuClosed}>
           {isMenuOpen && (
             <MobileNavigation
               key="mobile-navigation"

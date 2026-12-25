@@ -12,6 +12,8 @@ interface MotionHeaderProps {
   [key: string]: unknown
 }
 
+let mockFinishExit: (() => void) | undefined
+
 jest.mock('framer-motion', () => ({
   motion: {
     header: function MotionHeader(props: MotionHeaderProps) {
@@ -19,7 +21,8 @@ jest.mock('framer-motion', () => ({
       return <header className={className}>{children}</header>
     }
   },
-  AnimatePresence: function AnimatePresence({ children }: { children: React.ReactNode }) {
+  AnimatePresence: function AnimatePresence({ children, onExitComplete }: { children: React.ReactNode; onExitComplete?: () => void }) {
+    mockFinishExit = onExitComplete
     return <>{children}</>
   }
 }))
@@ -152,7 +155,7 @@ describe('Navigation', () => {
 
     const menuButton = screen.getByRole('button', { name: 'Open menu' })
     expect(menuButton).toBeInTheDocument()
-    expect(menuButton).toHaveClass('md:hidden')
+    expect(menuButton).toHaveClass('lg:hidden')
     expect(screen.getByTestId('menu-icon')).toBeInTheDocument()
   })
 
@@ -257,8 +260,31 @@ describe('Navigation', () => {
     const contactButton = screen.getByText('Contact')
     fireEvent.click(contactButton)
 
+    act(() => mockFinishExit?.())
     expect(mockScrollToSection).toHaveBeenCalledWith('#contact')
     expect(screen.queryByTestId('mobile-navigation')).not.toBeInTheDocument()
+  })
+
+  it('should wait for the mobile menu to close before scrolling', () => {
+    render(<Navigation />)
+    fireEvent.click(screen.getByLabelText('Open menu'))
+    fireEvent.click(screen.getByText('Contact'))
+    expect(mockScrollToSection).not.toHaveBeenCalled()
+
+    act(() => mockFinishExit?.())
+    expect(mockScrollToSection).toHaveBeenCalledWith('#contact')
+
+    act(() => mockFinishExit?.())
+    expect(mockScrollToSection).toHaveBeenCalledTimes(1)
+  })
+
+  it('should not scroll when the mobile menu is closed without choosing a link', () => {
+    render(<Navigation />)
+    fireEvent.click(screen.getByLabelText('Open menu'))
+    fireEvent.click(screen.getByLabelText('Close menu'))
+
+    act(() => mockFinishExit?.())
+    expect(mockScrollToSection).not.toHaveBeenCalled()
   })
 
   it('should determine active items correctly for path-based navigation', () => {

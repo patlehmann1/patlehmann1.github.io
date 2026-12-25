@@ -150,7 +150,7 @@ describe('MobileNavigation Component', () => {
 
       const containers = screen.getAllByRole('generic')
       const outerContainer = containers.find((el: Element) => el.className.includes('z-50'))
-      expect(outerContainer).toHaveClass('md:hidden', 'mt-4', 'overflow-hidden', 'relative', 'z-50')
+      expect(outerContainer).toHaveClass('lg:hidden', 'mt-4', 'overflow-hidden', 'relative', 'z-50')
     })
 
     it('should render all navigation items from UI.navItems', () => {

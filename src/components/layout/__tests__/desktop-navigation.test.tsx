@@ -71,8 +71,8 @@ describe('DesktopNavigation Component', () => {
       render(<DesktopNavigation onNavClick={mockOnNavClick} isActiveItem={mockIsActiveItem} />)
 
       const containers = screen.getAllByRole('generic', { hidden: true })
-      const mainContainer = containers.find((el: Element) => el.className.includes('hidden md:flex'))
-      expect(mainContainer).toHaveClass('hidden', 'md:flex', 'items-center', 'space-x-8')
+      const mainContainer = containers.find((el: Element) => el.className.includes('hidden lg:flex'))
+      expect(mainContainer).toHaveClass('hidden', 'lg:flex', 'items-center', 'space-x-8')
     })
 
     it('should render all navigation items from UI.navItems', () => {

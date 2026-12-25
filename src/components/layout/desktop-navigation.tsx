@@ -13,7 +13,7 @@ interface DesktopNavigationProps {
 
 export function DesktopNavigation({ onNavClick, isActiveItem }: DesktopNavigationProps) {
   return (
-    <div className="hidden md:flex items-center space-x-8">
+    <div className="hidden lg:flex items-center space-x-8">
       {UI.navItems.map((item, index) => (
         <motion.button
           key={item.name}

@@ -23,7 +23,7 @@ export function MobileNavigation({ isMenuOpen, onNavClick, isActiveItem, onClose
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.3 }}
-      className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 md:hidden"
+      className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
       onClick={onClose}
       aria-label="Close menu"
     />
@@ -40,7 +40,7 @@ export function MobileNavigation({ isMenuOpen, onNavClick, isActiveItem, onClose
         animate={{ opacity: 1, height: "auto" }}
         exit={{ opacity: 0, height: 0 }}
         transition={{ duration: 0.3 }}
-        className="md:hidden mt-4 overflow-hidden relative z-50"
+        className="lg:hidden mt-4 overflow-hidden relative z-50"
       >
         <motion.div
           className={mobileNavContainerClasses()}
