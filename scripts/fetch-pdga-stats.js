@@ -131,7 +131,25 @@ async function fetchStats(session) {
   };
 }
 
-// The API only exposes the current rating, so past ratings are kept from earlier syncs
+// PDGA asked for this endpoint to stay private and this repo's logs are public, so errors must never include the URL
+async function fetchRatingHistory(url) {
+  try {
+    const response = await fetch(url);
+    const history = (await response.json()).map(({ effectiveDate, rating, roundsUsed }) => ({
+      date: effectiveDate.slice(0, 10),
+      rating,
+      rounds: roundsUsed,
+    }));
+    const isValid = history.every(({ date, rating, rounds }) =>
+      /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isInteger(rating) && Number.isInteger(rounds));
+    if (response.ok && history.length && isValid) return history.sort((a, b) => b.date.localeCompare(a.date));
+  } catch {
+    // Handled by the warning below
+  }
+  console.warn('PDGA rating history is unavailable, keeping the saved history');
+  return null;
+}
+
 function mergeRatingHistory(history, { rating, ratingDate }, rounds) {
   if (rating === null || !ratingDate) return history;
   return [{ date: ratingDate, rating, rounds }, ...history.filter((entry) => entry.date !== ratingDate)]
@@ -139,7 +157,7 @@ function mergeRatingHistory(history, { rating, ratingDate }, rounds) {
 }
 
 async function main() {
-  const { PDGA_USERNAME, PDGA_PASSWORD } = process.env;
+  const { PDGA_USERNAME, PDGA_PASSWORD, PDGA_RATING_HISTORY_URL } = process.env;
   if (!PDGA_USERNAME || !PDGA_PASSWORD) throw new Error('Set PDGA_USERNAME and PDGA_PASSWORD');
 
   const session = await login(PDGA_USERNAME, PDGA_PASSWORD);
@@ -150,8 +168,13 @@ async function main() {
     await logout(session).catch(() => console.warn('PDGA logout failed'));
   }
 
-  const { ratingHistory } = JSON.parse(fs.readFileSync(OUTPUT_PATH, 'utf8'));
-  const output = { ...stats, ratingHistory: mergeRatingHistory(ratingHistory, stats.player, stats.seasons[0]?.ratedRounds ?? null) };
+  const fetchedHistory = await fetchRatingHistory(PDGA_RATING_HISTORY_URL);
+  const isCurrent = fetchedHistory?.some((entry) => entry.date === stats.player.ratingDate);
+  const savedHistory = JSON.parse(fs.readFileSync(OUTPUT_PATH, 'utf8')).ratingHistory;
+  const ratingHistory = isCurrent
+    ? fetchedHistory
+    : mergeRatingHistory(fetchedHistory ?? savedHistory, stats.player, stats.seasons[0]?.ratedRounds ?? null);
+  const output = { ...stats, ratingHistory };
   fs.writeFileSync(OUTPUT_PATH, `${JSON.stringify(output, null, 2)}\n`);
   console.log(`Saved stats for ${stats.player.name} #${stats.player.pdgaNumber}: ${stats.seasons.length} season row(s)`);
 }
