@@ -59,7 +59,7 @@ export const CAREER_STOPS: CareerStop[] = [
     start: "2022-04-01",
     elevation: 0.7,
     story: "Retail point-of-sale software for more than 22,000 merchants. I grew from backend to full stack and became the team's GitHub Copilot expert.",
-    skills: ["TypeScript", "Angular", "React", "AWS", "Azure AD B2C"],
+    skills: ["TypeScript", "Angular", "React", "AWS"],
     postSlug: "pendo-onetrust-integration-dotnet",
   },
   {
