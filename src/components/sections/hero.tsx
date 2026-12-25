@@ -103,9 +103,10 @@ export function Hero({ careerMap }: { careerMap: CareerMapLayout }) {
               </div>
 
               <div className="max-w-2xl mx-auto text-body-large text-muted-foreground">
-                I like building software that people depend on every day. I work mostly in
-                TypeScript, React, and MSSQL. I care about clean handoffs, readable code, and shipping
-                things that don&apos;t break. These days, I&apos;m helping modernize the systems behind federal retirement.
+                I like building software that people depend on every day. Agents can write a lot of the code
+                now. Knowing what to build, checking the work, and owning what ships is still on me. I work mostly
+                in TypeScript, React, and MSSQL, and these days I&apos;m helping modernize the systems behind
+                federal retirement.
               </div>
             </motion.div>
 
