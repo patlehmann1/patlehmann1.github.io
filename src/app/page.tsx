@@ -10,6 +10,9 @@ import { Contact } from "@/components/sections/contact";
 import { ScrollToTop } from "@/components/ui/scroll-to-top";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { SectionErrorBoundary } from "@/components/ui/section-error-boundary";
+import { CAREER_STOPS } from "@/content/career";
+import { getAllPosts } from "@/lib/blog";
+import { buildCareerMap } from "@/lib/build-career-map";
 import { SITE_CONFIG, SITE_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
@@ -33,6 +36,8 @@ const personJsonLd = {
   sameAs: [SITE_CONFIG.social.github, SITE_CONFIG.social.linkedin],
 };
 
+const careerMap = buildCareerMap(CAREER_STOPS, getAllPosts());
+
 export default function Home() {
   return (
     <>
@@ -44,7 +49,7 @@ export default function Home() {
       <Navigation />
       <main className="pt-16 sm:pt-20">
         <SectionErrorBoundary sectionName="Hero">
-          <Hero />
+          <Hero careerMap={careerMap} />
         </SectionErrorBoundary>
         <div className="section-divider-gradient" />
         <SectionErrorBoundary sectionName="About">

@@ -10,15 +10,11 @@ import { GitHubIcon } from "@/components/ui/icons/github-icon";
 import { LinkedInIcon } from "@/components/ui/icons/linkedin-icon";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
-import dynamic from "next/dynamic";
+import { CareerMap } from "@/components/career-map/career-map";
+import type { CareerMapLayout } from "@/lib/career-map";
 import Image from "next/image";
 
-const ParticleBackground = dynamic(
-  () => import("@/components/ui/particle-background").then((mod) => ({ default: mod.ParticleBackground })),
-  { ssr: false }
-);
-
-export function Hero() {
+export function Hero({ careerMap }: { careerMap: CareerMapLayout }) {
   const [mounted, setMounted] = useState(false);
   const { theme } = useTheme();
   const prefersReducedMotion = useReducedMotion();
@@ -30,11 +26,10 @@ export function Hero() {
 
   return (
     <section className="lg:min-h-screen relative overflow-hidden">
-      <ParticleBackground />
       <div className="absolute inset-0 bg-grid opacity-20 sm:opacity-30" />
 
-      <div className="relative max-w-6xl mx-auto px-3 sm:px-4 lg:px-6 pt-4 sm:pt-6 md:pt-4 lg:pt-6 pb-16 sm:pb-20">
-        <div className="flex flex-col items-center pt-8 sm:pt-10 md:pt-8 lg:pt-10 lg:grid lg:grid-cols-[2fr_3fr] lg:gap-12 lg:items-center">
+      <div className="relative max-w-6xl mx-auto px-3 sm:px-4 lg:px-6 pt-4 sm:pt-6 md:pt-4 lg:pt-2 pb-10">
+        <div className="flex flex-col items-center pt-8 sm:pt-10 md:pt-8 lg:pt-4 lg:grid lg:grid-cols-[2fr_3fr] lg:gap-12 lg:items-center">
 
           {/* Headshot - Left column on desktop, top on mobile */}
           <motion.div
@@ -119,7 +114,7 @@ export function Hero() {
               initial="hidden"
               animate="visible"
               transition={{ delay: prefersReducedMotion ? 0 : 0.2 }}
-              className="flex flex-col items-center lg:items-start gap-4 sm:gap-5"
+              className="flex flex-col lg:flex-row-reverse lg:justify-end items-center gap-4 sm:gap-5"
             >
               <div className="flex items-center gap-4">
                 <a
@@ -151,6 +146,10 @@ export function Hero() {
             </motion.div>
           </div>
 
+        </div>
+
+        <div className="mt-10 lg:mt-4">
+          <CareerMap layout={careerMap} />
         </div>
       </div>
     </section>

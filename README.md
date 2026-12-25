@@ -1,6 +1,6 @@
 # Patrick Lehmann - Portfolio Website
 
-A modern, performant portfolio website built with Next.js 15, TypeScript, and Tailwind CSS. Features a comprehensive blog system, multi-theme design with synthwave aesthetics, interactive particle effects, and professional contact integration.
+A modern, performant portfolio website built with Next.js 15, TypeScript, and Tailwind CSS. Features a comprehensive blog system, multi-theme design with synthwave aesthetics, an interactive career map, and professional contact integration.
 
 🌐 **Live Site:** [patricklehmann.io](https://patricklehmann.io)
 
@@ -10,10 +10,10 @@ This is my personal portfolio website showcasing my work as a Full-Stack Softwar
 
 ## Key Features
 
-- ✨ **Modern Design** - Clean, professional interface with smooth animations and particle effects
+- ✨ **Modern Design** - Clean, professional interface with smooth animations and pixel art
 - 🎨 **Multi-Theme System** - 6 distinct themes including synthwave/retrowave with neon effects and Cobalt2 (light, dark, ocean, forest, synthwave, cobalt2)
 - 🎵 **Music Integration** - Embedded Apple Music player with curated developer playlist
-- 💫 **Interactive Particle Background** - Three.js powered particle system with mouse interaction
+- 🗺️ **Interactive Career Map** - Pixel-art timeline in the hero, laid out with d3 at build time
 - 📝 **Blog System** - JSON-powered blog with markdown support, syntax highlighting, and RSS feed
 - 🔊 **Text-to-Speech** - Accessible blog post narration with customizable voice settings
 - 📱 **Fully Responsive** - Optimized for all screen sizes
@@ -31,8 +31,7 @@ This is my personal portfolio website showcasing my work as a Full-Stack Softwar
 
 ### UI & Animations
 - **Framer Motion** - Smooth, accessible animations
-- **Three.js + @react-three/fiber** - 3D particle animations and visual effects
-- **@react-three/drei** - Three.js utilities
+- **d3 (scale, shape, force)** - Build-time layout for the career map
 - **Lucide React** - Modern icon library
 - **next-themes** - Multi-theme support (6 themes)
 - **Geist & Geist Mono** - Modern font system
@@ -181,9 +180,9 @@ For detailed information, see:
 - Theme persistence across sessions
 
 ### Visual Effects
-- Three.js particle background with 60 animated particles
-- Mouse interaction with particle movement
-- Connection lines between nearby particles
+- Career map with a pixel-art walker that moves between stops
+- Full keyboard support
+- Blog posts plotted as stars by publish date
 - Reduced motion support for accessibility
 - Optimized rendering with frame-based updates
 
@@ -220,7 +219,7 @@ For detailed information, see:
 - **Core Web Vitals:** All green
 - **Bundle Size:** Optimized with code splitting and lazy loading
 - **Testing:** 814 tests with 93%+ coverage
-- **Animations:** Hardware-accelerated with Framer Motion and Three.js
+- **Animations:** Hardware-accelerated with Framer Motion
 - **Accessibility:** Reduced motion support, ARIA labels, keyboard navigation
 
 ## License

@@ -24,14 +24,16 @@ const customJestConfig = {
   ],
   coverageThreshold: {
     global: {
-      branches: 85, // Adjusted for Three.js particle animation component
-      functions: 90, // Adjusted for Three.js particle animation component
-      lines: 90,     // Adjusted for Three.js particle animation component
-      statements: 90, // Adjusted for Three.js particle animation component
+      branches: 85,
+      functions: 90,
+      lines: 90,    
+      statements: 90,
     },
   },
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
+    // d3 publishes ES modules only, so tests load its prebuilt CommonJS bundles
+    '^(d3-[a-z-]+)$': '<rootDir>/node_modules/$1/dist/$1.js',
   },
 }
 
