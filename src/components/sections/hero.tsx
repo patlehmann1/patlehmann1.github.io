@@ -29,7 +29,7 @@ export function Hero({ careerMap }: { careerMap: CareerMapLayout }) {
       <div className="absolute inset-0 bg-grid opacity-20 sm:opacity-30" />
 
       <div className="relative max-w-6xl mx-auto px-3 sm:px-4 lg:px-6 pt-4 sm:pt-6 md:pt-4 lg:pt-2 pb-10">
-        <div className="flex flex-col items-center pt-8 sm:pt-10 md:pt-8 lg:pt-4 lg:grid lg:grid-cols-[2fr_3fr] lg:gap-12 lg:items-center">
+        <div className="flex flex-col items-center pt-8 sm:pt-10 md:pt-8 lg:pt-4 lg:grid lg:grid-cols-[auto_1fr] lg:gap-12 lg:items-center">
 
           {/* Headshot - Left column on desktop, top on mobile */}
           <motion.div
@@ -63,14 +63,14 @@ export function Hero({ careerMap }: { careerMap: CareerMapLayout }) {
               variants={motionVariants}
               initial="hidden"
               animate="visible"
-              className="space-y-6"
+              className="space-y-6 lg:space-y-4"
             >
               <div className="flex items-center justify-center lg:justify-start gap-3 text-primary font-550 tracking-wide text-caption">
                 <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
                 Full-stack engineer &middot; Federal software engineer at OPM &middot; Retirement Services
               </div>
 
-              <h1 className="text-display">
+              <h1 className="text-display lg:whitespace-nowrap lg:text-[2.5rem] xl:text-5xl">
                 <span className={cn(
                   mounted && theme === "synthwave"
                     ? "gradient-synthwave text-neon-glow"
@@ -78,7 +78,7 @@ export function Hero({ careerMap }: { careerMap: CareerMapLayout }) {
                 )}>
                   Patrick
                 </span>{" "}
-                <br />
+                <br className="lg:hidden" />
                 <span className={cn(
                   mounted && theme === "synthwave"
                     ? "gradient-synthwave text-neon-glow"
@@ -102,7 +102,7 @@ export function Hero({ careerMap }: { careerMap: CareerMapLayout }) {
                 />
               </div>
 
-              <div className="max-w-2xl mx-auto text-body-large text-muted-foreground">
+              <div className="max-w-2xl mx-auto lg:max-w-none text-body-large text-muted-foreground">
                 I like building software that people depend on every day. Agents can write a lot of the code
                 now. Knowing what to build, checking the work, and owning what ships is still on me. I work mostly
                 in TypeScript, React, and MSSQL, and these days I&apos;m helping modernize the systems behind
