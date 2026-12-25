@@ -36,7 +36,7 @@ describe("Hero", () => {
   it("displays the tagline text", () => {
     render(<Hero careerMap={careerMap} />);
 
-    expect(screen.getByText(/Full-stack engineer · Federal software engineer at OPM · Retirement Services/i)).toBeInTheDocument();
+    expect(screen.getByText("Full-stack engineer at OPM")).toBeInTheDocument();
   });
 
   it("displays the introduction text", () => {

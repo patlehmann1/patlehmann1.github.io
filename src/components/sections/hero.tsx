@@ -37,7 +37,7 @@ export function Hero({ careerMap }: { careerMap: CareerMapLayout }) {
         >
           <div className="col-span-2 lg:col-span-1 lg:col-start-2 flex items-center gap-3 text-primary font-350 tracking-wide text-xs sm:text-sm">
             <div className="w-2 h-2 shrink-0 bg-primary rounded-full animate-pulse" />
-            Full-stack engineer &middot; Federal software engineer at OPM &middot; Retirement Services
+            Full-stack engineer at OPM
           </div>
 
           <div className="relative w-24 h-24 sm:w-40 sm:h-40 lg:w-60 lg:h-60 xl:w-64 xl:h-64 lg:col-start-1 lg:row-start-1 lg:row-span-4">
