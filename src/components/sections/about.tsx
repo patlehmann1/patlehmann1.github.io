@@ -47,6 +47,7 @@ export function About() {
 
             <TuiBox title="Beyond Code" className="bg-muted/30">
               <ul className="space-y-2 text-caption text-muted-foreground">
+                <li>* Living out my Christian faith through work and service</li>
                 <li>* <Link href="/discgolf" className="text-primary underline underline-offset-4 hover:text-foreground transition-colors">Disc golf strategy & precision</Link></li>
                 <li>* Christian study & apologetics</li>
                 <li>* Family time with Hillary, Adeline, and Eloise</li>
@@ -62,31 +63,6 @@ export function About() {
             viewport={{ once: true }}
             className="space-y-4 sm:space-y-6 mt-8 lg:mt-0"
           >
-            <TuiBox title="What Drives Me" className="bg-card shadow-warm">
-              <div className="space-y-4 text-caption text-muted-foreground">
-                <div className="flex items-start gap-3">
-                  <span className="text-primary font-mono text-xs mt-1">01</span>
-                  <span>Living out my Christian faith through work and service</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <span className="text-primary font-mono text-xs mt-1">02</span>
-                  <span>Solving complex problems with elegant solutions</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <span className="text-primary font-mono text-xs mt-1">03</span>
-                  <span>Mentoring teams through technological transitions</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <span className="text-primary font-mono text-xs mt-1">04</span>
-                  <span>Shipping production systems that serve real businesses</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <span className="text-primary font-mono text-xs mt-1">05</span>
-                  <span>Championing modern development practices</span>
-                </div>
-              </div>
-            </TuiBox>
-
             <TuiBox title="Quick Stats" className="bg-muted/30">
               <div className="grid grid-cols-2 gap-4 text-center">
                 <div>

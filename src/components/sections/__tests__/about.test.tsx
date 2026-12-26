@@ -35,20 +35,10 @@ describe("About", () => {
     render(<About />);
 
     expect(screen.getByText("Beyond Code")).toBeInTheDocument();
+    expect(screen.getByText(/Living out my Christian faith through work and service/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Disc golf strategy & precision" })).toHaveAttribute("href", "/discgolf");
     expect(screen.getByText(/Christian study & apologetics/i)).toBeInTheDocument();
     expect(screen.getByText(/Family time with Hillary, Adeline, and Eloise/i)).toBeInTheDocument();
-  });
-
-  it("displays 'What Drives Me' section with all items", () => {
-    render(<About />);
-
-    expect(screen.getByText("What Drives Me")).toBeInTheDocument();
-    expect(screen.getByText(/Living out my Christian faith through work and service/i)).toBeInTheDocument();
-    expect(screen.getByText(/Solving complex problems with elegant solutions/i)).toBeInTheDocument();
-    expect(screen.getByText(/Mentoring teams through technological transitions/i)).toBeInTheDocument();
-    expect(screen.getByText(/Shipping production systems that serve real businesses/i)).toBeInTheDocument();
-    expect(screen.getByText(/Championing modern development practices/i)).toBeInTheDocument();
   });
 
   it("displays quick stats section", () => {

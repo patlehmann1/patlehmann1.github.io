@@ -17,7 +17,7 @@ describe("Skills", () => {
   it("displays every skill group", () => {
     render(<Skills />);
 
-    for (const group of ["Languages", "Frameworks", "Data & APIs", "Infrastructure", "Tools", "Practices"]) {
+    for (const group of ["Languages", "Frameworks", "Data & APIs", "Infrastructure", "Practices"]) {
       expect(screen.getByText(group)).toBeInTheDocument();
     }
   });
@@ -29,13 +29,13 @@ describe("Skills", () => {
     expect(screen.getByText("TypeScript")).toBeInTheDocument();
     expect(screen.getByText(".NET")).toBeInTheDocument();
     expect(screen.getByText("Agentic development")).toBeInTheDocument();
-    expect(container.querySelectorAll(".tech-badge").length).toBeGreaterThan(40);
+    expect(container.querySelectorAll(".tech-badge")).toHaveLength(24);
   });
 
   it("pairs each group label with its skills in a description list", () => {
     const { container } = render(<Skills />);
 
-    expect(container.querySelectorAll("dl dt")).toHaveLength(6);
-    expect(container.querySelectorAll("dl dd")).toHaveLength(6);
+    expect(container.querySelectorAll("dl dt")).toHaveLength(5);
+    expect(container.querySelectorAll("dl dd")).toHaveLength(5);
   });
 });

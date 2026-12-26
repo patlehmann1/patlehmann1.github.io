@@ -5,27 +5,23 @@ import { motion } from "framer-motion";
 const skillGroups = [
   {
     title: "Languages",
-    skills: ["C#", "TypeScript", "JavaScript", "SQL", "Go", "Bash"],
+    skills: ["TypeScript", "JavaScript", "C#", "SQL", "Go"],
   },
   {
     title: "Frameworks",
-    skills: [".NET", "ASP.NET Core", "Node.js", "Express.js", "Hapi.js", "React", "Next.js", "Redux", "Angular", "Tailwind CSS", "htmx", "Backbone.js", "Material-UI", "Bootstrap"],
+    skills: ["React", "Redux", "Node.js", ".NET", "Angular", "Next.js"],
   },
   {
     title: "Data & APIs",
-    skills: ["REST APIs", "Swagger/OpenAPI", "SQL Server", "MongoDB", "MySQL", "Solr", "Redis", "Firebase", "RabbitMQ", "Amazon SQS"],
+    skills: ["SQL Server", "MongoDB", "REST APIs"],
   },
   {
     title: "Infrastructure",
-    skills: ["Docker", "GitHub Actions", "CI/CD", "AWS", "AWS Lambda", "Azure", "Kubernetes", "Terraform", "Linux", "Nginx", "Datadog"],
-  },
-  {
-    title: "Tools",
-    skills: ["Git", "Jest", "Claude Code", "GitHub Copilot", "Pendo", "OneTrust"],
+    skills: ["AWS", "Docker", "Kubernetes", "GitHub Actions"],
   },
   {
     title: "Practices",
-    skills: ["Agentic development", "Legacy modernization", "Micro-frontends", "Accessibility", "Testing", "Code review", "Technical writing"],
+    skills: ["Agentic development", "Claude Code", "GitHub Copilot", "Jest", "Legacy modernization", "Accessibility"],
   },
 ];
 
