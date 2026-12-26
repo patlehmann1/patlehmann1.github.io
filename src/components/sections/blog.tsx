@@ -24,7 +24,7 @@ export function Blog({ posts }: { posts: PostPreview[] }) {
           </p>
         </motion.div>
 
-        <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-3 -mx-3 px-3 pb-4 mb-8 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-8 md:overflow-visible md:mx-0 md:px-0 md:pb-0 md:mb-12">
+        <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-3 -mx-3 px-3 -mt-2 pt-2 pb-4 mb-8 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-8 md:overflow-visible md:mx-0 md:px-0 md:mt-0 md:pt-0 md:pb-0 md:mb-12">
           {posts.map((post, index) => (
             <div key={post.slug} className="snap-start shrink-0 w-[85%] md:w-auto">
               <BlogCard post={post} index={index} isHomePage={true} />

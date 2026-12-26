@@ -35,7 +35,8 @@ export const createMotionVariants = (prefersReducedMotion: boolean): Variants =>
   if (prefersReducedMotion) {
     return {
       hidden: { opacity: 0 },
-      visible: { opacity: 1, transition: { duration: 0.2 } },
+      // The server renders the full-motion variant, so y must be reset or content stays 20px too low
+      visible: { opacity: 1, y: 0, transition: { duration: 0.2, y: { duration: 0 } } },
       exit: { opacity: 0, transition: { duration: 0.2 } }
     };
   }
