@@ -74,7 +74,7 @@
     --border: 200 15% 82%;
     --input: 200 15% 82%;
     --ring: 195 85% 29%;
-    --gradient-end: 23 85% 37%;
+    --gradient-end: 170 85% 24%;
   }
 
   .forest {
@@ -98,7 +98,7 @@
     --border: 120 12% 82%;
     --input: 120 12% 82%;
     --ring: 145 65% 27%;
-    --gradient-end: 23 85% 37%;
+    --gradient-end: 150 70% 15%;
   }
 
   .synthwave {
