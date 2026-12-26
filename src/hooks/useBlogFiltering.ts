@@ -1,12 +1,12 @@
 import { useState, useMemo } from "react";
-import { BlogPost } from "@/lib/types";
+import { PostPreview } from "@/lib/types";
 
 interface UseBlogFilteringOptions {
-  posts: BlogPost[];
+  posts: PostPreview[];
 }
 
 interface UseBlogFilteringReturn {
-  filteredPosts: BlogPost[];
+  filteredPosts: PostPreview[];
   selectedTag: string;
   searchQuery: string;
   setSelectedTag: (tag: string) => void;

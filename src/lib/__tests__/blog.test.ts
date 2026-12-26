@@ -1,4 +1,5 @@
-import { getAllPosts, getFeaturedPosts, getPostBySlug, getPostsByTag, getAllTags, getPostOgImageUrl } from '../blog'
+import { getAllPosts, getFeaturedPosts, getPostBySlug, getPostsByTag, getAllTags, toPostPreview } from '../blog'
+import { getPostOgImageUrl } from '../post-og-image'
 
 describe('Blog utilities', () => {
   describe('getAllPosts', () => {
@@ -67,6 +68,17 @@ describe('Blog utilities', () => {
         const nextDate = new Date(posts[i + 1].publishedAt).getTime()
         expect(currentDate).toBeGreaterThanOrEqual(nextDate)
       }
+    })
+  })
+
+  describe('toPostPreview', () => {
+    it('leaves out the article body and keeps the card fields', () => {
+      const [post] = getAllPosts()
+      const preview = toPostPreview(post)
+
+      expect(preview).not.toHaveProperty('content')
+      expect(preview).not.toHaveProperty('ttsContent')
+      expect(preview).toMatchObject({ slug: post.slug, title: post.title, tags: post.tags })
     })
   })
 

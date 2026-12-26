@@ -11,7 +11,7 @@ import { ScrollToTop } from "@/components/ui/scroll-to-top";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { SectionErrorBoundary } from "@/components/ui/section-error-boundary";
 import { CAREER_STOPS } from "@/content/career";
-import { getAllPosts } from "@/lib/blog";
+import { getAllPosts, getFeaturedPosts, toPostPreview } from "@/lib/blog";
 import { buildCareerMap } from "@/lib/build-career-map";
 import { SITE_CONFIG, SITE_URL } from "@/lib/constants";
 
@@ -37,6 +37,7 @@ const personJsonLd = {
 };
 
 const careerMap = buildCareerMap(CAREER_STOPS, getAllPosts());
+const featuredPosts = getFeaturedPosts(3).map(toPostPreview);
 
 export default function Home() {
   return (
@@ -69,7 +70,7 @@ export default function Home() {
         </SectionErrorBoundary>
         <div className="section-divider" />
         <SectionErrorBoundary sectionName="Blog">
-          <Blog />
+          <Blog posts={featuredPosts} />
         </SectionErrorBoundary>
         <div className="section-divider-gradient" />
         <SectionErrorBoundary sectionName="Contact">

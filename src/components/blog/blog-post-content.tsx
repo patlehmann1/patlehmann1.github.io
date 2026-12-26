@@ -7,7 +7,7 @@ import { BlogPost } from "@/lib/types";
 import { useReducedMotion, createMotionVariants } from "@/hooks/useReducedMotion";
 import { SectionErrorBoundary } from "@/components/ui/section-error-boundary";
 import { SITE_URL } from "@/lib/constants";
-import { getPostOgImageUrl } from "@/lib/blog";
+import { getPostOgImageUrl } from "@/lib/post-og-image";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import Link from "next/link";

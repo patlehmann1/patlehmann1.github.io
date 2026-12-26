@@ -1,6 +1,5 @@
-import { BlogPost, BlogSlug } from './types';
+import { BlogPost, BlogSlug, PostPreview } from './types';
 import articlesData from '@/content/blog/articles.json';
-import { SITE_URL } from './constants';
 
 export function getAllPosts(): BlogPost[] {
   return articlesData.map(article => ({
@@ -41,7 +40,8 @@ export function getAllTags(): string[] {
   return [...new Set(allTags)].sort();
 }
 
-
-export function getPostOgImageUrl(slug: string): string {
-  return `${SITE_URL}/og/${slug}.png`;
+/** Drops the article body, so lists of posts don't send every full article to the browser. */
+export function toPostPreview(post: BlogPost): PostPreview {
+  const { slug, title, description, publishedAt, tags, readingTime, featured } = post;
+  return { slug, title, description, publishedAt, tags, readingTime, featured };
 }

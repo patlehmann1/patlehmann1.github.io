@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { getAllPosts, getAllTags, toPostPreview } from "@/lib/blog";
 import { BlogPageClient } from "./blog-client";
 
 export const metadata: Metadata = {
@@ -25,5 +26,5 @@ export const metadata: Metadata = {
 };
 
 export default function BlogPage() {
-  return <BlogPageClient />;
+  return <BlogPageClient allPosts={getAllPosts().map(toPostPreview)} allTags={getAllTags()} />;
 }

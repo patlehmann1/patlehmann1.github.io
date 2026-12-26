@@ -3,13 +3,11 @@
 import { motion } from "framer-motion";
 import { ArrowRight } from "@/components/ui/icons/pixel";
 import { Button } from "@/components/ui/button";
-import { getFeaturedPosts } from "@/lib/blog";
+import type { PostPreview } from "@/lib/types";
 import Link from "next/link";
 import { BlogCard } from "@/components/blog/blog-card";
 
-export function Blog() {
-  const featuredPosts = getFeaturedPosts(3);
-
+export function Blog({ posts }: { posts: PostPreview[] }) {
   return (
     <section id="blog" className="py-16 sm:py-20 px-3 sm:px-4 lg:px-6">
       <div className="max-w-6xl mx-auto">
@@ -27,7 +25,7 @@ export function Blog() {
         </motion.div>
 
         <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-3 -mx-3 px-3 pb-4 mb-8 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-8 md:overflow-visible md:mx-0 md:px-0 md:pb-0 md:mb-12">
-          {featuredPosts.map((post, index) => (
+          {posts.map((post, index) => (
             <div key={post.slug} className="snap-start shrink-0 w-[85%] md:w-auto">
               <BlogCard post={post} index={index} isHomePage={true} />
             </div>

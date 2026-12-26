@@ -18,7 +18,7 @@
     --secondary: 35 20% 90%;
     --secondary-foreground: 25 25% 15%;
     --muted: 35 15% 92%;
-    --muted-foreground: 25 15% 45%;
+    --muted-foreground: 25 15% 41%;
     --accent: 23 45% 85%;
     --accent-foreground: 25 25% 15%;
     --destructive: 0 84% 60%;
@@ -64,7 +64,7 @@
     --secondary: 200 15% 88%;
     --secondary-foreground: 210 40% 15%;
     --muted: 200 15% 90%;
-    --muted-foreground: 210 20% 50%;
+    --muted-foreground: 210 20% 41%;
     --accent: 195 60% 80%;
     --accent-foreground: 210 40% 15%;
     --destructive: 0 84% 60%;
@@ -87,7 +87,7 @@
     --secondary: 120 12% 88%;
     --secondary-foreground: 140 30% 20%;
     --muted: 120 10% 90%;
-    --muted-foreground: 140 15% 45%;
+    --muted-foreground: 140 15% 37%;
     --accent: 145 45% 75%;
     --accent-foreground: 140 30% 20%;
     --destructive: 0 84% 60%;

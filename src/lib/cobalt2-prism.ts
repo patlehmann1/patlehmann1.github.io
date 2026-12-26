@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
+import vscDarkPlus from "react-syntax-highlighter/dist/esm/styles/prism/vsc-dark-plus";
 
 const foreground = "#FFFFFF";
 const yellow = "#FFC600";

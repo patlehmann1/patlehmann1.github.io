@@ -3,12 +3,12 @@
 import { motion } from "framer-motion";
 import { Calendar, Clock, ArrowRight } from "@/components/ui/icons/pixel";
 import { Button } from "@/components/ui/button";
-import { BlogPost } from "@/lib/types";
+import { PostPreview } from "@/lib/types";
 import { useReducedMotion, createMotionVariants } from "@/hooks/useReducedMotion";
 import Link from "next/link";
 
 interface BlogCardProps {
-  post: BlogPost;
+  post: PostPreview;
   index?: number;
   isHomePage?: boolean;
 }

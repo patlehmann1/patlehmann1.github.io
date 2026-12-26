@@ -34,6 +34,8 @@ const customJestConfig = {
     '^@/(.*)$': '<rootDir>/src/$1',
     // d3 publishes ES modules only, so tests load its prebuilt CommonJS bundles
     '^(d3-[a-z-]+)$': '<rootDir>/node_modules/$1/dist/$1.js',
+    // Same for react-syntax-highlighter, which also ships a CommonJS copy
+    '^react-syntax-highlighter/dist/esm/(.*)$': '<rootDir>/node_modules/react-syntax-highlighter/dist/cjs/$1',
   },
 }
 

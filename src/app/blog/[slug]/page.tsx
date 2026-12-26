@@ -1,4 +1,5 @@
-import { getPostBySlug, getAllPosts, getPostOgImageUrl } from "@/lib/blog";
+import { getPostBySlug, getAllPosts } from "@/lib/blog";
+import { getPostOgImageUrl } from "@/lib/post-og-image";
 import { notFound } from "next/navigation";
 import { BlogPostContent } from "@/components/blog/blog-post-content";
 import { Metadata } from "next";

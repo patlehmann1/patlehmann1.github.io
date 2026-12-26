@@ -1,9 +1,5 @@
-import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
+import vscDarkPlus from "react-syntax-highlighter/dist/esm/styles/prism/vsc-dark-plus";
 import { cobalt2 } from "../cobalt2-prism";
-
-jest.mock("react-syntax-highlighter/dist/esm/styles/prism", () =>
-  jest.requireActual("react-syntax-highlighter/dist/cjs/styles/prism")
-);
 
 describe("cobalt2 prism style", () => {
   it("uses the Cobalt2 signature token colors", () => {

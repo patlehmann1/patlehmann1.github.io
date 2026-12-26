@@ -17,21 +17,6 @@ jest.mock('next/dynamic', () => ({
   },
 }));
 
-// Mock react-syntax-highlighter
-jest.mock('react-syntax-highlighter', () => ({
-  Prism: ({ children, language }: { children: string; language: string }) => (
-    <pre data-testid="syntax-highlighter" data-language={language}>
-      <code>{children}</code>
-    </pre>
-  ),
-}));
-
-// Mock syntax highlighter styles
-jest.mock('react-syntax-highlighter/dist/esm/styles/prism', () => ({
-  vscDarkPlus: {},
-  oneLight: {},
-}));
-
 Object.assign(navigator, {
   clipboard: {
     writeText: jest.fn(),

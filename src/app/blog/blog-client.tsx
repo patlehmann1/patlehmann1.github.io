@@ -3,14 +3,17 @@
 import { motion } from "framer-motion";
 import { Search, Rss } from "@/components/ui/icons/pixel";
 import { Button } from "@/components/ui/button";
-import { getAllPosts, getAllTags } from "@/lib/blog";
+import type { PostPreview } from "@/lib/types";
 import { BlogCard } from "@/components/blog/blog-card";
 import { useBlogFiltering } from "@/hooks/useBlogFiltering";
 import { tagFilterButtonClasses } from "@/lib/ui-utils";
 
-export function BlogPageClient() {
-  const allPosts = getAllPosts();
-  const allTags = getAllTags();
+interface BlogPageClientProps {
+  allPosts: PostPreview[];
+  allTags: string[];
+}
+
+export function BlogPageClient({ allPosts, allTags }: BlogPageClientProps) {
   const {
     filteredPosts,
     selectedTag,

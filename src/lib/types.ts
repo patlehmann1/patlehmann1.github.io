@@ -34,6 +34,8 @@ export interface BlogPost {
   featured?: boolean;
 }
 
+export type PostPreview = Omit<BlogPost, "content" | "ttsContent">;
+
 export interface ContactForm {
   name: string;
   email: string;
