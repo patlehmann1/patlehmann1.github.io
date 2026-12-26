@@ -13,7 +13,7 @@
     --card-foreground: 25 25% 15%;
     --popover: 38 15% 99%;
     --popover-foreground: 25 25% 15%;
-    --primary: 23 72% 44%;
+    --primary: 23 72% 36%;
     --primary-foreground: 38 15% 97%;
     --secondary: 35 20% 90%;
     --secondary-foreground: 25 25% 15%;
@@ -25,7 +25,8 @@
     --destructive-foreground: 38 15% 97%;
     --border: 35 15% 85%;
     --input: 35 15% 85%;
-    --ring: 23 72% 44%;
+    --ring: 23 72% 36%;
+    --gradient-end: 23 85% 37%;
   }
 
   .dark {
@@ -49,6 +50,7 @@
     --border: 25 15% 18%;
     --input: 25 15% 18%;
     --ring: 23 65% 55%;
+    --gradient-end: 23 85% 60%;
   }
 
   .ocean {
@@ -59,7 +61,7 @@
     --card-foreground: 210 40% 15%;
     --popover: 200 20% 98%;
     --popover-foreground: 210 40% 15%;
-    --primary: 195 85% 45%;
+    --primary: 195 85% 29%;
     --primary-foreground: 200 25% 96%;
     --secondary: 200 15% 88%;
     --secondary-foreground: 210 40% 15%;
@@ -71,7 +73,8 @@
     --destructive-foreground: 200 25% 96%;
     --border: 200 15% 82%;
     --input: 200 15% 82%;
-    --ring: 195 85% 45%;
+    --ring: 195 85% 29%;
+    --gradient-end: 23 85% 37%;
   }
 
   .forest {
@@ -82,7 +85,7 @@
     --card-foreground: 140 30% 20%;
     --popover: 120 12% 98%;
     --popover-foreground: 140 30% 20%;
-    --primary: 145 65% 40%;
+    --primary: 145 65% 27%;
     --primary-foreground: 120 15% 96%;
     --secondary: 120 12% 88%;
     --secondary-foreground: 140 30% 20%;
@@ -94,7 +97,8 @@
     --destructive-foreground: 120 15% 96%;
     --border: 120 12% 82%;
     --input: 120 12% 82%;
-    --ring: 145 65% 40%;
+    --ring: 145 65% 27%;
+    --gradient-end: 23 85% 37%;
   }
 
   .synthwave {
@@ -118,6 +122,7 @@
     --border: 280 60% 25%;
     --input: 280 60% 25%;
     --ring: 320 100% 60%;
+    --gradient-end: 23 85% 60%;
   }
 
   .cobalt2 {
@@ -141,6 +146,7 @@
     --border: 205 52% 25%;
     --input: 205 52% 25%;
     --ring: 47 100% 50%;
+    --gradient-end: 23 85% 60%;
   }
 }
 
@@ -350,7 +356,7 @@
   }
 
   .gradient-warm {
-    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(23 85% 60%) 100%);
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--gradient-end)) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -382,7 +388,7 @@
   }
 
   .border-warm {
-    border-image: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(23 85% 60%) 100%) 1;
+    border-image: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--gradient-end)) 100%) 1;
   }
 
   .shadow-warm {
