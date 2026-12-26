@@ -21,13 +21,13 @@ export function About() {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-10 items-start">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
             viewport={{ once: true }}
-            className="lg:col-span-2 space-y-6 sm:space-y-8"
+            className="lg:col-span-2"
           >
             <div>
               <h3 className="text-subheading gradient-warm text-shadow-warm mb-6">How I Got Here</h3>
@@ -44,16 +44,6 @@ export function About() {
                 </p>
               </div>
             </div>
-
-            <TuiBox title="Beyond Code" className="bg-muted/30">
-              <ul className="space-y-2 text-caption text-muted-foreground">
-                <li>* Living out my Christian faith through work and service</li>
-                <li>* <Link href="/discgolf" className="text-primary underline underline-offset-4 hover:text-foreground transition-colors">Disc golf strategy & precision</Link></li>
-                <li>* Christian study & apologetics</li>
-                <li>* Family time with Hillary, Adeline, and Eloise</li>
-              </ul>
-            </TuiBox>
-
           </motion.div>
 
           <motion.div
@@ -61,10 +51,10 @@ export function About() {
             whileInView={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
             viewport={{ once: true }}
-            className="space-y-4 sm:space-y-6 mt-8 lg:mt-0"
+            className="space-y-8"
           >
             <TuiBox title="Quick Stats" className="bg-muted/30">
-              <div className="grid grid-cols-2 gap-4 text-center">
+              <div className="grid grid-cols-2 lg:grid-cols-[auto_auto] gap-4 lg:gap-x-2 text-center">
                 <div>
                   <div className="font-display text-lg text-primary">7+</div>
                   <div className="text-caption text-muted-foreground">Years of Experience</div>
@@ -82,6 +72,15 @@ export function About() {
                   <div className="text-caption text-muted-foreground">Organizations</div>
                 </div>
               </div>
+            </TuiBox>
+
+            <TuiBox title="Beyond Code" className="bg-muted/30">
+              <ul className="space-y-2 text-caption text-muted-foreground">
+                <li>* Living out my Christian faith through work and service</li>
+                <li>* <Link href="/discgolf" className="text-primary underline underline-offset-4 hover:text-foreground transition-colors">Disc golf strategy & precision</Link></li>
+                <li>* Christian study & apologetics</li>
+                <li>* Family time with Hillary, Adeline, and Eloise</li>
+              </ul>
             </TuiBox>
           </motion.div>
         </div>
