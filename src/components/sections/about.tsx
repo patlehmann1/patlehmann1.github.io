@@ -38,9 +38,10 @@ export function About() {
                   depend on the software working every day.
                 </p>
                 <p>
-                  The parts of the job I enjoy most happen around the code. I like getting a requirement right
-                  before work starts, leaving a codebase easier to change than I found it, and helping a team get
-                  real value out of SI tools without cutting corners.
+                  At Global Payments, I helped more than 25 engineers adopt GitHub Copilot and brought agentic
+                  workflows to my team. Now I use Claude Code every day at OPM. Agents made the parts of the job I
+                  already enjoyed matter even more: getting a requirement right before work starts, and leaving a
+                  codebase easier to change than I found it.
                 </p>
               </div>
             </div>
