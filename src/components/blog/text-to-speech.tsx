@@ -53,36 +53,6 @@ export function TextToSpeech({ post, className = "" }: TextToSpeechProps) {
     setSpeed(nextSpeed);
   }, [speed, setSpeed]);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
-        return;
-      }
-
-      if (e.code === 'Space') {
-        e.preventDefault();
-        handlePlayPause();
-      } else if (e.code === 'KeyS') {
-        e.preventDefault();
-        if (isSpeaking) {
-          stop();
-        }
-      } else if (e.code === 'ArrowUp') {
-        e.preventDefault();
-        handleSpeedChange();
-      } else if (e.code === 'ArrowDown') {
-        e.preventDefault();
-        const speeds = [1, 1.25, 1.5, 1.75, 2];
-        const currentIndex = speeds.indexOf(speed);
-        const previousSpeed = speeds[(currentIndex - 1 + speeds.length) % speeds.length];
-        setSpeed(previousSpeed);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isSpeaking, speed, handlePlayPause, handleSpeedChange, stop, setSpeed]);
-
   if (!isSupported) {
     return (
       <div className={`flex items-center gap-2 text-sm text-muted-foreground ${className}`}>
@@ -149,6 +119,7 @@ export function TextToSpeech({ post, className = "" }: TextToSpeechProps) {
             size="sm"
             onClick={() => setShowSettings(!showSettings)}
             aria-label="Voice settings"
+            aria-expanded={showSettings}
           >
             <Settings className="h-4 w-4" />
           </Button>
@@ -157,6 +128,7 @@ export function TextToSpeech({ post, className = "" }: TextToSpeechProps) {
 
       <div
         className="overflow-hidden transition-all duration-300 ease-in-out"
+        inert={!showSettings}
         style={{
           maxHeight: showSettings ? '500px' : '0',
           opacity: showSettings ? 1 : 0,

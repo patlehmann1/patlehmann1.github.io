@@ -72,6 +72,31 @@ export function CommandPalette({ posts }: { posts: PostSummary[] }) {
     returnFocusRef.current?.focus();
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+
+    function handleDialogKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        setOpen(false);
+      } else if (event.key === "Tab") {
+        event.preventDefault();
+        inputRef.current?.focus();
+      }
+    }
+
+    // Capturing on window works wherever focus is, and keeps Escape from also closing the menu behind the dialog.
+    window.addEventListener("keydown", handleDialogKeyDown, true);
+    return () => window.removeEventListener("keydown", handleDialogKeyDown, true);
+  }, [open]);
+
+  function moveActive(offset: number) {
+    if (!results.length) return;
+    const index = (activeIndex + offset + results.length) % results.length;
+    setActiveIndex(index);
+    document.getElementById(`${listId}-${results[index].id}`)?.scrollIntoView({ block: "nearest" });
+  }
+
   function run(command: Command) {
     const { action } = command;
     if (action.type === "print") {
@@ -87,14 +112,12 @@ export function CommandPalette({ posts }: { posts: PostSummary[] }) {
   }
 
   function handleInputKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "Escape") {
-      setOpen(false);
-    } else if (event.key === "ArrowDown") {
+    if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActiveIndex((i) => (results.length ? (i + 1) % results.length : 0));
+      moveActive(1);
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      setActiveIndex((i) => (results.length ? (i - 1 + results.length) % results.length : 0));
+      moveActive(-1);
     } else if (event.key === "Enter" && results[activeIndex]) {
       event.preventDefault();
       run(results[activeIndex]);

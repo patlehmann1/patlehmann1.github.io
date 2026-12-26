@@ -99,3 +99,7 @@ global.IntersectionObserver = jest.fn().mockImplementation(() => ({
 // Mock scrollTo for smooth scroll tests
 // WHY: scrollTo is not implemented in jsdom
 global.scrollTo = jest.fn()
+
+// Mock scrollIntoView for keyboard navigation in lists
+// WHY: scrollIntoView is not implemented in jsdom
+Element.prototype.scrollIntoView = jest.fn()

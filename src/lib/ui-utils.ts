@@ -78,6 +78,6 @@ export function mobileNavContainerClasses() {
   return cn(
     "bg-card/95 backdrop-blur-md rounded-lg border border-border",
     "shadow-lg shadow-black/5 dark:shadow-black/20",
-    "p-4 safe-area-inset"
+    "p-4 safe-area-inset max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain"
   );
 }

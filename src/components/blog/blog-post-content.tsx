@@ -70,7 +70,7 @@ export function BlogPostContent({ post }: BlogPostContentProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 py-8 sm:py-12">
+      <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 pt-8 sm:pt-12 pb-28 xl:pb-12">
         <motion.div
           variants={motionVariants}
           initial="hidden"
@@ -99,7 +99,7 @@ export function BlogPostContent({ post }: BlogPostContentProps) {
             </div>
           </div>
 
-          <h1 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold mb-6 leading-tight break-words">
             {post.title}
           </h1>
 
@@ -127,7 +127,7 @@ export function BlogPostContent({ post }: BlogPostContentProps) {
           initial="hidden"
           animate="visible"
           transition={{ delay: prefersReducedMotion ? 0 : 0.1 }}
-          className="max-w-none"
+          className="max-w-none break-words"
         >
           <SectionErrorBoundary sectionName="Blog Content">
             <ReactMarkdown

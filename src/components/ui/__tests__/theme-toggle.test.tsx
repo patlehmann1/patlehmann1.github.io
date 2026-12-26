@@ -148,6 +148,21 @@ describe('ThemeToggle', () => {
     })
   })
 
+  it('should close on Escape, return focus and leave the menu behind it open', () => {
+    const handleWindowKeyDown = jest.fn();
+    window.addEventListener('keydown', handleWindowKeyDown);
+    render(<ThemeToggle />);
+    const button = screen.getByRole('button', { name: 'Select theme' });
+    fireEvent.click(button);
+
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).toHaveFocus();
+    expect(handleWindowKeyDown).not.toHaveBeenCalled();
+    window.removeEventListener('keydown', handleWindowKeyDown);
+  });
+
   it('should allow selecting each theme option', () => {
     const themes = ['light', 'dark', 'ocean', 'forest', 'synthwave', 'cobalt2']
 

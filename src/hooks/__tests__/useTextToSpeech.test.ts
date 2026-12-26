@@ -1,4 +1,5 @@
 import { renderHook, act } from '@testing-library/react';
+import { takeAudioFocus } from '@/lib/audio-focus';
 import { useTextToSpeech } from '../useTextToSpeech';
 
 describe('useTextToSpeech', () => {
@@ -329,5 +330,69 @@ describe('useTextToSpeech', () => {
     });
 
     expect(result.current.isSpeaking).toBe(false);
+  });
+
+  describe('while reading', () => {
+    const utterances = () => (SpeechSynthesisUtterance as jest.Mock).mock.results.map((result) => result.value);
+
+    function startReading() {
+      const { result } = renderHook(() => useTextToSpeech());
+      act(() => result.current.speak('Hello brave new world'));
+      act(() => utterances()[0].onstart());
+      return result;
+    }
+
+    it('should restart from the current word when the speed changes', () => {
+      const result = startReading();
+      act(() => utterances()[0].onboundary({ charIndex: 6 }));
+
+      act(() => result.current.setSpeed(1.5));
+      act(() => utterances()[0].onerror());
+
+      expect(SpeechSynthesisUtterance).toHaveBeenLastCalledWith('brave new world');
+      expect(utterances()[1].rate).toBe(1.5);
+      expect(result.current.isSpeaking).toBe(true);
+
+      act(() => utterances()[1].onboundary({ charIndex: 6 }));
+      act(() => result.current.setSpeed(2));
+
+      expect(SpeechSynthesisUtterance).toHaveBeenLastCalledWith('new world');
+    });
+
+    it('should not lose its place when the voice does not report progress', () => {
+      const result = startReading();
+
+      act(() => result.current.setSpeed(1.5));
+
+      expect(mockSpeechSynthesis.speak).toHaveBeenCalledTimes(1);
+    });
+
+    it('should wait for resume to apply a speed picked while paused', () => {
+      const result = startReading();
+      act(() => utterances()[0].onboundary({ charIndex: 6 }));
+      act(() => result.current.pause());
+
+      act(() => result.current.setSpeed(2));
+      expect(mockSpeechSynthesis.speak).toHaveBeenCalledTimes(1);
+
+      act(() => result.current.resume());
+      expect(SpeechSynthesisUtterance).toHaveBeenLastCalledWith('brave new world');
+      expect(utterances()[1].rate).toBe(2);
+    });
+
+    it('should stop other audio when it starts, and stop when other audio starts', () => {
+      const stopMusic = jest.fn();
+      takeAudioFocus(stopMusic);
+      const result = startReading();
+      expect(stopMusic).toHaveBeenCalledTimes(1);
+
+      const stopSecondMusic = jest.fn();
+      act(() => takeAudioFocus(stopSecondMusic));
+      act(() => utterances()[0].onerror());
+      expect(result.current.isSpeaking).toBe(false);
+
+      takeAudioFocus(jest.fn());
+      expect(stopSecondMusic).toHaveBeenCalledTimes(1);
+    });
   });
 });

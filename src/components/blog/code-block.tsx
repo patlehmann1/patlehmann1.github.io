@@ -122,9 +122,9 @@ export function CodeBlock({
   };
 
   return (
-    <div className="relative group mb-6">
+    <div className="mb-6">
       {/* Header with language badge and filename */}
-      <div className="flex items-center justify-between bg-muted/30 border border-b-0 rounded-t-lg px-4 py-2">
+      <div className="flex items-center justify-between bg-muted/30 border border-b-0 rounded-t-lg pl-4 pr-2 py-1">
         <div className="flex items-center gap-2">
           <Code2 className={cn("h-4 w-4", languageColor)} />
           <span className="text-sm font-medium text-muted-foreground">
@@ -135,11 +135,24 @@ export function CodeBlock({
           <div className="w-3 h-3 rounded-full bg-red-500 opacity-60"></div>
           <div className="w-3 h-3 rounded-full bg-yellow-500 opacity-60"></div>
           <div className="w-3 h-3 rounded-full bg-green-500 opacity-60"></div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleCopy}
+            className="ml-2 h-8 w-8 p-0"
+            aria-label={copied ? "Copied!" : "Copy code"}
+          >
+            {copied ? (
+              <Check className="h-4 w-4 text-green-600" />
+            ) : (
+              <Copy className="h-4 w-4" />
+            )}
+          </Button>
         </div>
       </div>
 
       {/* Code content */}
-      <div className="relative">
+      <div>
         <SyntaxHighlighter
           language={normalizedLanguage}
           style={darkCodeThemes[theme ?? ''] ?? lightPrism}
@@ -166,26 +179,6 @@ export function CodeBlock({
         >
           {codeContent.trim()}
         </SyntaxHighlighter>
-
-        {/* Copy button */}
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={handleCopy}
-          className={cn(
-            "absolute top-3 right-3 h-8 w-8 p-0",
-            "opacity-0 group-hover:opacity-100 transition-all duration-300 ease-in-out",
-            "bg-background/90 hover:bg-background border border-border/50",
-            "shadow-sm hover:shadow-md hover:scale-110"
-          )}
-          aria-label={copied ? "Copied!" : "Copy code"}
-        >
-          {copied ? (
-            <Check className="h-4 w-4 text-green-600" />
-          ) : (
-            <Copy className="h-4 w-4" />
-          )}
-        </Button>
       </div>
     </div>
   );

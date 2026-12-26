@@ -56,6 +56,28 @@ describe('CommandPalette', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  it('keeps focus in the dialog, and closes on Escape wherever focus is', () => {
+    setup()
+    openWithShortcut()
+    input().blur()
+    expect(fireEvent.keyDown(document.body, { key: 'Tab' })).toBe(false)
+    expect(input()).toHaveFocus()
+
+    input().blur()
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('scrolls the selected command into view', () => {
+    setup()
+    openWithShortcut()
+    const scrollIntoView = jest.spyOn(Element.prototype, 'scrollIntoView')
+    fireEvent.keyDown(input(), { key: 'ArrowUp' })
+    const options = screen.getAllByRole('option')
+    expect(scrollIntoView.mock.contexts).toEqual([options[options.length - 1]])
+    scrollIntoView.mockRestore()
+  })
+
   it('closes on Escape and on backdrop click', () => {
     setup()
     openWithShortcut()

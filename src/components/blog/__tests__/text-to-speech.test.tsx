@@ -319,81 +319,26 @@ describe('TextToSpeech', () => {
     expect(screen.getByText(/Pitch: 1\.7/)).toBeInTheDocument();
   });
 
-  describe('Keyboard Shortcuts', () => {
-    it('should toggle play/pause when Space key is pressed', () => {
-      render(<TextToSpeech post={mockPost} />);
+  it.each(['Space', 'KeyS', 'ArrowUp', 'ArrowDown'])('should leave the %s key to the browser', (code) => {
+    mockUseTextToSpeech.mockReturnValue({ ...defaultMockReturn, isSpeaking: true });
+    render(<TextToSpeech post={mockPost} />);
 
-      fireEvent.keyDown(document, { code: 'Space' });
+    const isDefaultAllowed = fireEvent.keyDown(document.body, { code });
 
-      expect(mockSpeak).toHaveBeenCalled();
-    });
+    expect(isDefaultAllowed).toBe(true);
+    expect(mockSpeak).not.toHaveBeenCalled();
+    expect(mockPause).not.toHaveBeenCalled();
+    expect(mockStop).not.toHaveBeenCalled();
+    expect(mockSetSpeed).not.toHaveBeenCalled();
+  });
 
-    it('should stop speaking when S key is pressed while speaking', () => {
-      mockUseTextToSpeech.mockReturnValue({
-        ...defaultMockReturn,
-        isSpeaking: true,
-      });
+  it('should keep hidden voice settings out of the tab order', () => {
+    render(<TextToSpeech post={mockPost} />);
+    const panel = screen.getByLabelText('Voice').closest('[inert]');
+    expect(panel).not.toBeNull();
 
-      render(<TextToSpeech post={mockPost} />);
+    fireEvent.click(screen.getByLabelText('Voice settings'));
 
-      fireEvent.keyDown(document, { code: 'KeyS' });
-
-      expect(mockStop).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not stop when S key is pressed while not speaking', () => {
-      render(<TextToSpeech post={mockPost} />);
-
-      fireEvent.keyDown(document, { code: 'KeyS' });
-
-      expect(mockStop).not.toHaveBeenCalled();
-    });
-
-    it('should increase speed when ArrowUp key is pressed', () => {
-      render(<TextToSpeech post={mockPost} />);
-
-      fireEvent.keyDown(document, { code: 'ArrowUp' });
-
-      expect(mockSetSpeed).toHaveBeenCalledWith(1.25);
-    });
-
-    it('should decrease speed when ArrowDown key is pressed', () => {
-      mockUseTextToSpeech.mockReturnValue({
-        ...defaultMockReturn,
-        speed: 1.5,
-      });
-
-      render(<TextToSpeech post={mockPost} />);
-
-      fireEvent.keyDown(document, { code: 'ArrowDown' });
-
-      expect(mockSetSpeed).toHaveBeenCalledWith(1.25);
-    });
-
-    it('should not trigger shortcuts when typing in input field', () => {
-      render(<TextToSpeech post={mockPost} />);
-
-      const input = document.createElement('input');
-      document.body.appendChild(input);
-
-      fireEvent.keyDown(input, { code: 'Space' });
-
-      expect(mockSpeak).not.toHaveBeenCalled();
-
-      document.body.removeChild(input);
-    });
-
-    it('should not trigger shortcuts when typing in textarea', () => {
-      render(<TextToSpeech post={mockPost} />);
-
-      const textarea = document.createElement('textarea');
-      document.body.appendChild(textarea);
-
-      fireEvent.keyDown(textarea, { code: 'Space' });
-
-      expect(mockSpeak).not.toHaveBeenCalled();
-
-      document.body.removeChild(textarea);
-    });
+    expect(screen.getByLabelText('Voice').closest('[inert]')).toBeNull();
   });
 });

@@ -51,7 +51,7 @@ export function Contact() {
   ];
 
   return (
-    <section id="contact" className="py-16 sm:py-20 px-3 sm:px-4 lg:px-6 overflow-x-clip">
+    <section id="contact" className="pt-16 pb-28 sm:py-20 px-3 sm:px-4 lg:px-6 overflow-x-clip">
       <div className="max-w-4xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -119,20 +119,20 @@ export function Contact() {
                       href={link.href}
                       target={link.href.startsWith('mailto:') ? '_self' : '_blank'}
                       rel={link.href.startsWith('mailto:') ? '' : 'noopener noreferrer'}
-                      className="flex items-center gap-3 sm:gap-4 flex-1 group/link"
+                      className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0 group/link"
                     >
-                      <div className="p-3 bg-primary/10 rounded-lg text-primary group-hover/link:bg-primary group-hover/link:text-primary-foreground transition-all duration-300">
+                      <div className="flex-shrink-0 p-3 bg-primary/10 rounded-lg text-primary group-hover/link:bg-primary group-hover/link:text-primary-foreground transition-all duration-300">
                         {link.icon}
                       </div>
-                      <div className="flex-1">
+                      <div className="flex-1 min-w-0">
                         <h4 className="font-semibold mb-1">{link.label}</h4>
-                        <p className="text-mono-code text-primary">{link.value}</p>
+                        <p className="text-mono-code text-primary [overflow-wrap:anywhere]">{link.value}</p>
                         <p className="text-caption text-muted-foreground mt-1">{link.description}</p>
                       </div>
                     </a>
                     <button
                       onClick={() => handleCopy(link.value, link.label)}
-                      className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
+                      className="flex-shrink-0 p-2 hover:bg-primary/10 rounded-lg transition-colors"
                       aria-label={`Copy ${link.label}`}
                     >
                       {copiedItem === link.label ? (

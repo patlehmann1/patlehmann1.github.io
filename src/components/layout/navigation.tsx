@@ -40,6 +40,8 @@ export function Navigation() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const menuButtonRef = React.useRef<HTMLButtonElement>(null);
+
   /**
    * Framer Motion restores the scroll position while it measures the closing menu, which cancels a scroll
    * already in progress. Links tapped in the open menu wait here until it has closed.
@@ -62,6 +64,29 @@ export function Navigation() {
     scrollToSection(pendingHref.current);
     pendingHref.current = null;
   }, [scrollToSection]);
+
+  React.useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setIsMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const handleDesktop = () => {
+      if (desktop.matches) setIsMenuOpen(false);
+    };
+
+    document.documentElement.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+    desktop.addEventListener("change", handleDesktop);
+    return () => {
+      document.documentElement.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
+      desktop.removeEventListener("change", handleDesktop);
+    };
+  }, [isMenuOpen]);
 
   const handleLogoClick = React.useCallback(() => {
     handleNavClick("#");
@@ -91,6 +116,7 @@ export function Navigation() {
             <MusicToggle />
 
             <Button
+              ref={menuButtonRef}
               variant="ghost"
               size="sm"
               className="lg:hidden touch-target touch-feedback"
@@ -99,6 +125,7 @@ export function Navigation() {
                 setIsMenuOpen(!isMenuOpen);
               }}
               aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMenuOpen}
             >
               {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>

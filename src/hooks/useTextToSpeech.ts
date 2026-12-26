@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { releaseAudioFocus, takeAudioFocus } from '@/lib/audio-focus';
 
 const VOICE_STORAGE_KEY = 'tts-voice-preference';
 const PITCH_STORAGE_KEY = 'tts-pitch-preference';
@@ -29,6 +30,10 @@ export function useTextToSpeech(): UseTextToSpeechReturn {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoice, setSelectedVoice] = useState<SpeechSynthesisVoice | null>(null);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const textRef = useRef('');
+  /** Index of the word being read, or null when the voice doesn't report its progress. */
+  const positionRef = useRef<number | null>(null);
+  const restartOnResumeRef = useRef(false);
 
   useEffect(() => {
     setIsSupported('speechSynthesis' in window && !!window.speechSynthesis);
@@ -76,16 +81,28 @@ export function useTextToSpeech(): UseTextToSpeechReturn {
       if (window.speechSynthesis) {
         window.speechSynthesis.cancel();
       }
+      if (utteranceRef.current) {
+        utteranceRef.current = null;
+        releaseAudioFocus();
+      }
     };
   }, []);
 
-  const speak = useCallback((text: string) => {
+  const stop = useCallback(() => {
     if (!isSupported) return;
-
+    if (utteranceRef.current) {
+      utteranceRef.current = null;
+      releaseAudioFocus();
+    }
+    restartOnResumeRef.current = false;
     window.speechSynthesis.cancel();
+    setIsSpeaking(false);
+    setIsPaused(false);
+  }, [isSupported]);
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = speed;
+  const speakFrom = useCallback((start: number, rate: number) => {
+    const utterance = new SpeechSynthesisUtterance(textRef.current.slice(start));
+    utterance.rate = rate;
     utterance.pitch = pitch;
     utterance.volume = 1;
 
@@ -93,24 +110,42 @@ export function useTextToSpeech(): UseTextToSpeechReturn {
       utterance.voice = selectedVoice;
     }
 
+    // Canceled speech still reports its end, so only the current utterance may change the state.
+    const handleEnd = () => {
+      if (utteranceRef.current !== utterance) return;
+      utteranceRef.current = null;
+      releaseAudioFocus();
+      setIsSpeaking(false);
+      setIsPaused(false);
+    };
+
     utterance.onstart = () => {
+      if (utteranceRef.current !== utterance) return;
       setIsSpeaking(true);
       setIsPaused(false);
     };
-
-    utterance.onend = () => {
-      setIsSpeaking(false);
-      setIsPaused(false);
+    utterance.onboundary = (event) => {
+      if (utteranceRef.current === utterance) positionRef.current = start + event.charIndex;
     };
-
-    utterance.onerror = () => {
-      setIsSpeaking(false);
-      setIsPaused(false);
-    };
+    utterance.onend = handleEnd;
+    utterance.onerror = handleEnd;
 
     utteranceRef.current = utterance;
+    restartOnResumeRef.current = false;
+    window.speechSynthesis.cancel();
+    // Browsers stay paused after a cancel, which would silence the new utterance.
+    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
     window.speechSynthesis.speak(utterance);
-  }, [isSupported, speed, pitch, selectedVoice]);
+  }, [pitch, selectedVoice]);
+
+  const speak = useCallback((text: string) => {
+    if (!isSupported) return;
+
+    takeAudioFocus(stop);
+    textRef.current = text;
+    positionRef.current = null;
+    speakFrom(0, speed);
+  }, [isSupported, speed, speakFrom, stop]);
 
   const pause = useCallback(() => {
     if (!isSupported || !isSpeaking) return;
@@ -120,23 +155,24 @@ export function useTextToSpeech(): UseTextToSpeechReturn {
 
   const resume = useCallback(() => {
     if (!isSupported || !isPaused) return;
-    window.speechSynthesis.resume();
+    if (restartOnResumeRef.current && positionRef.current !== null) {
+      speakFrom(positionRef.current, speed);
+    } else {
+      window.speechSynthesis.resume();
+    }
     setIsPaused(false);
-  }, [isSupported, isPaused]);
+  }, [isSupported, isPaused, speakFrom, speed]);
 
-  const stop = useCallback(() => {
-    if (!isSupported) return;
-    window.speechSynthesis.cancel();
-    setIsSpeaking(false);
-    setIsPaused(false);
-  }, [isSupported]);
-
+  /** Browsers ignore rate changes mid-utterance, so this restarts the speech from the current word. */
   const setSpeed = useCallback((newSpeed: number) => {
     setSpeedState(newSpeed);
-    if (utteranceRef.current) {
-      utteranceRef.current.rate = newSpeed;
+    if (!utteranceRef.current || positionRef.current === null) return;
+    if (isPaused) {
+      restartOnResumeRef.current = true;
+    } else {
+      speakFrom(positionRef.current, newSpeed);
     }
-  }, []);
+  }, [isPaused, speakFrom]);
 
   const setPitch = useCallback((newPitch: number) => {
     setPitchState(newPitch);
