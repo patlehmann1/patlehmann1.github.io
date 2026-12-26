@@ -34,7 +34,7 @@ describe("Contact", () => {
   it("displays 'Let's Talk Code' section", () => {
     render(<Contact />);
     expect(screen.getByText("Let's Talk Code")).toBeInTheDocument();
-    expect(screen.getByText(/always up for talking about C#\/.NET and TypeScript/i)).toBeInTheDocument();
+    expect(screen.getByText(/always up for talking about getting a team started with coding agents/i)).toBeInTheDocument();
   });
 
   it("displays all contact links", () => {

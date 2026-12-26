@@ -57,7 +57,7 @@ describe("Blog", () => {
 
   it("displays subtitle text", () => {
     render(<Blog posts={posts} />);
-    expect(screen.getByText(/Exploring SI collaboration, work-life balance, faith-driven development/i)).toBeInTheDocument();
+    expect(screen.getByText(/Writing about working with agents, work-life balance, faith/i)).toBeInTheDocument();
   });
 
   it("renders the featured blog posts immediately", () => {

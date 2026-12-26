@@ -33,7 +33,7 @@ export function BlogPageClient({ allPosts, allTags }: BlogPageClientProps) {
         >
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Articles & Insights</h1>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto mb-6">
-            Exploring SI collaboration, work-life balance, faith-driven development, and lessons learned from modern software engineering
+            Writing about working with agents, work-life balance, faith, and lessons from the job
           </p>
           <Button variant="outline" size="sm" asChild>
             <a href="/rss.xml" target="_blank" rel="noopener noreferrer">

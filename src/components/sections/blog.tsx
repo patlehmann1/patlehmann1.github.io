@@ -20,7 +20,7 @@ export function Blog({ posts }: { posts: PostPreview[] }) {
         >
           <h2 className="text-heading text-shadow-sm mb-4">Articles & Insights</h2>
           <p className="text-muted-foreground text-body-large max-w-2xl mx-auto">
-            Exploring SI collaboration, work-life balance, faith-driven development, and lessons learned from modern software engineering
+            Writing about working with agents, work-life balance, faith, and lessons from the job
           </p>
         </motion.div>
 

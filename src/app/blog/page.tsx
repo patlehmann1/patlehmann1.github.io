@@ -4,14 +4,14 @@ import { BlogPageClient } from "./blog-client";
 
 export const metadata: Metadata = {
   title: "Articles & Insights | Patrick Lehmann",
-  description: "Exploring SI collaboration, work-life balance, faith-driven development, and lessons learned from modern software engineering.",
-  keywords: ["SI collaboration", "work-life balance", "faith-driven development", "software engineering", "programming", "blog"],
+  description: "Writing about working with agents, work-life balance, faith, and lessons from the job.",
+  keywords: ["coding agents", "agentic development", "work-life balance", "faith", "software engineering", "programming", "blog"],
   alternates: {
     canonical: "/blog/",
   },
   openGraph: {
     title: "Articles & Insights | Patrick Lehmann",
-    description: "Exploring SI collaboration, work-life balance, faith-driven development, and lessons learned from modern software engineering.",
+    description: "Writing about working with agents, work-life balance, faith, and lessons from the job.",
     type: "website",
     url: "/blog/",
     siteName: "Patrick Lehmann",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Articles & Insights | Patrick Lehmann",
-    description: "Exploring SI collaboration, work-life balance, faith-driven development, and lessons learned from modern software engineering.",
+    description: "Writing about working with agents, work-life balance, faith, and lessons from the job.",
     images: ["/og-image.png"],
   },
 };

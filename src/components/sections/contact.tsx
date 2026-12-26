@@ -78,8 +78,8 @@ export function Contact() {
             <div>
               <h3 className="text-subheading gradient-warm text-shadow-warm mb-4">Let&apos;s Talk Code</h3>
               <p className="text-body-large text-muted-foreground leading-relaxed">
-                I&apos;m always up for talking about C#/.NET and TypeScript, payment integrations, modernizing
-                legacy systems, or how SI tools fit into a team&apos;s day-to-day work.
+                I&apos;m always up for talking about getting a team started with coding agents, modernizing
+                legacy systems, TypeScript and C#/.NET, or payment integrations.
               </p>
             </div>
 
